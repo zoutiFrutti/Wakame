@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Rémanence</string>
+    <string name="app_name">Wakame</string>
     <string name="save_failed">Le fichier n\'a pas pu être enregistré.</string>
     <string name="no_picker">Aucune appli pour choisir un fichier.</string>
 </resources>

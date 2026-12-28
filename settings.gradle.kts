@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Remanence"
+rootProject.name = "Wakame"
 include(":app")

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "io.github.zoutifrutti.remanence"
+    namespace = "io.github.zoutifrutti.wakame"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.zoutifrutti.remanence"
+        applicationId = "io.github.zoutifrutti.wakame"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

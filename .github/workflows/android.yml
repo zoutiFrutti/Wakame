@@ -31,11 +31,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Vérifier et construire
         run: ./gradlew lintDebug assembleDebug --stacktrace
-      - run: cp app/build/outputs/apk/debug/app-debug.apk remanence-test.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk wakame-test.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: remanence-test
-          path: remanence-test.apk
+          name: wakame-test
+          path: wakame-test.apk
 
   # Une page de téléchargement fixe, remplacée à chaque envoi sur main
   page-de-test:
@@ -47,10 +47,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: remanence-test
+          name: wakame-test
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release delete test --yes --cleanup-tag || true
-          gh release create test remanence-test.apk --prerelease --target "$GITHUB_SHA" --title "Version de test" --notes "Construite automatiquement depuis $GITHUB_SHA."
+          gh release create test wakame-test.apk --prerelease --target "$GITHUB_SHA" --title "Version de test" --notes "Construite automatiquement depuis $GITHUB_SHA."

@@ -1,7 +1,7 @@
-// Rémanence, looper à bande pour l'ambient.
+// Wakame, looper à bande pour l'ambient.
 // Copyright (C) 2026 Zout
 // Logiciel libre, GNU GPL v3 ou ultérieure. Voir LICENSE.
-package io.github.zoutifrutti.remanence
+package io.github.zoutifrutti.wakame
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -100,14 +100,14 @@ class MainActivity : Activity() {
         }
         web.webViewClient = Pages()
         web.webChromeClient = Asks()
-        web.addJavascriptInterface(Bridge(), "RemanenceApp")
+        web.addJavascriptInterface(Bridge(), "WakameApp")
         root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         web.loadUrl(HOME)
     }
 
     private fun js(code: String) = web.evaluateJavascript(code, null)
 
-    private fun pausePage() = js("window.remanence && window.remanence.pause()")
+    private fun pausePage() = js("window.wakame && window.wakame.pause()")
 
     override fun onStop() {
         // V0.1 : pas de lecture en arrière-plan, donc ni micro ni son une fois l'appli quittée.
@@ -212,7 +212,7 @@ class MainActivity : Activity() {
                 fileCallback?.onReceiveValue(if (uri == null) null else arrayOf(uri))
                 fileCallback = null
             }
-            ASK_SAVE -> if (uri == null) js("window.remanence.saved(null)") else copyTake(uri)
+            ASK_SAVE -> if (uri == null) js("window.wakame.saved(null)") else copyTake(uri)
         }
     }
 
@@ -227,7 +227,7 @@ class MainActivity : Activity() {
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
                 if (!ok) toast(R.string.save_failed)
-                js("window.remanence.saved($ok)")
+                js("window.wakame.saved($ok)")
             }
         }.start()
     }
@@ -285,7 +285,7 @@ class MainActivity : Activity() {
                     startActivityForResult(save, ASK_SAVE)
                 } catch (_: ActivityNotFoundException) {
                     toast(R.string.save_failed)
-                    js("window.remanence.saved(false)")
+                    js("window.wakame.saved(false)")
                 }
             }
             return true

@@ -1,4 +1,6 @@
-# Rémanence
+# Wakame, le mange-bande
+
+<img src="fastlane/metadata/android/fr-FR/images/icon.png" width="128" alt="Logo Wakame : un W en bande néon qui finit en algue">
 
 Looper à bande pour l'ambient, sur Android. Tu poses quelques secondes de son sur deux bandes, et jusqu'à quatre têtes de lecture tournent dessus à des vitesses différentes.
 
@@ -13,7 +15,7 @@ Pas de compte, pas de pub, pas de traceur, pas d'accès à Internet.
 
 ## Installer la version de test
 
-Page **Releases** du dépôt, version « Version de test », fichier `remanence-test.apk`. Il faut Android 8 ou plus récent. Elle s'installe à côté d'une future version officielle, sans la remplacer.
+Page **Releases** du dépôt, version « Version de test », fichier `wakame-test.apk`. Il faut Android 8 ou plus récent. Elle s'installe à côté d'une future version officielle, sans la remplacer.
 
 ## Construire
 
