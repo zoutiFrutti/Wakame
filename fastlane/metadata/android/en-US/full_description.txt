@@ -1,0 +1,9 @@
+Put a few seconds of sound on two tapes, then run up to four playheads around them at different speeds, forward or backward.
+
+* Burst: hold to record, release to start the loop
+* Wear: effects print into the tape on every turn
+* Gestures: a slider move keeps looping by itself
+* Space, shimmer, wow, grain, filter, freeze
+* Import your sounds, capture the output as WAV
+
+The interface is in French. No account, no ads, no trackers, no Internet access.

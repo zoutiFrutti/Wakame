@@ -1,0 +1,9 @@
+Pose quelques secondes de son sur deux bandes, et fais tourner jusqu'à quatre têtes de lecture dessus, à des vitesses différentes, à l'endroit ou à l'envers.
+
+* Rafale : maintiens pour enregistrer, relâche pour lancer la boucle
+* Usure : les effets s'impriment dans la bande à chaque tour
+* Gestes : le mouvement d'un curseur tourne tout seul
+* Espace, éclat, flottement, grain, filtre, figer
+* Import de tes sons, capture de la sortie en WAV
+
+Pas de compte, pas de pub, pas de traceur, pas d'accès à Internet.

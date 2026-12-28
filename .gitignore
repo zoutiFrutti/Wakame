@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+*.apk
+*.aab
+.kotlin/
+# Seule la clé de test, publique exprès, est dans le dépôt
+*.jks
+*.keystore
+!signing/test.keystore
