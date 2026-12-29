@@ -10,9 +10,13 @@ sp.run(['xcrun','simctl','boot',U]); sp.run(['xcrun','simctl','bootstatus',U,'-b
 print('micro', sp.run(['xcrun','simctl','privacy',U,'grant','microphone','com.apple.mobilesafari'],capture_output=True,text=True))
 o = Options(); o.set_capability('platformName','iOS'); o.set_capability('safari:useSimulator',True); o.set_capability('safari:deviceUDID',U)
 b = None
-for k in range(4):
-    try: b = webdriver.Safari(options=o); break
-    except Exception as e: print('essai', k, str(e)[:300]); time.sleep(20)
+time.sleep(40); sp.run(['xcrun','simctl','openurl',U,'http://localhost:8123/']); time.sleep(30)
+for k in range(7):
+    try: b = webdriver.Safari(options=o); print('parti au coup', k); break
+    except Exception as e:
+        print('essai', k, str(e)[:80]); sp.run(['pkill','-9','safaridriver']); time.sleep(10)
+        if k == 3: sp.run(['xcrun','simctl','shutdown',U]); sp.run(['xcrun','simctl','boot',U]); sp.run(['xcrun','simctl','bootstatus',U,'-b'], timeout=600, stdout=sp.DEVNULL); time.sleep(40)
+        sp.run(['xcrun','simctl','openurl',U,'http://localhost:8123/']); time.sleep(15)
 js = lambda c, *a: b.execute_script(c, *a)
 def photo(n): sp.run(['xcrun','simctl','io',U,'screenshot',f'res/{n}.png'],capture_output=True)
 def etape(nom, f):
