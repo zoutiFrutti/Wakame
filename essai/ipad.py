@@ -33,7 +33,7 @@ def doigt(pts, tenir=.05):
     a = ActionBuilder(b, mouse=PointerInput('touch', 'doigt')); p = a.pointer_action
     p.move_to_location(int(pts[0][0] - DX), int(pts[0][1] - DY)); p.pointer_down(); p.pause(tenir)
     for x, y in pts[1:]: p.move_to_location(int(x - DX), int(y - DY))
-    p.pointer_up(); a.perform()
+    p.pointer_up(); p.pause(.3); a.perform(); time.sleep(.1); a.clear_actions()
 def ou(q): return js("const e=document.querySelector(arguments[0]);let r=e.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-10){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect()}return [r.left+r.width/2,r.top+r.height/2,r.width]", q)
 def clic(q): x, y, _ = ou(q); doigt([(x, y)]); time.sleep(.3)
 js("window.vus=[];addEventListener('pointerdown',e=>vus.push([Math.round(e.clientX),Math.round(e.clientY),e.pointerType,e.target.id||e.target.tagName]),true)")
@@ -56,7 +56,7 @@ def cale():
         if r[f.__name__][1] and not FACON: FACON = f
     return r, FACON and FACON.__name__
 def temoin():
-    b.get('http://localhost:8123/temoin.html'); time.sleep(2); r = {}
+    b.get('http://localhost:8123/temoin.html'); time.sleep(2); js("window.dits=[];new MutationObserver(()=>dits.push([Math.round(performance.now()),document.getElementById('say').textContent])).observe(document.getElementById('say'),{childList:true,characterData:true,subtree:true});const G=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async c=>{const s=await G(c),t=s.getAudioTracks()[0];dits.push([Math.round(performance.now()),'piste '+t.label+' '+t.readyState+' muette '+t.muted+' '+JSON.stringify(t.getSettings())]);for(const n of ['ended','mute','unmute'])t.addEventListener(n,()=>dits.push([Math.round(performance.now()),'piste '+n]));return s}"); r = {}
     for n, f in (('tenu .2', lambda: doigt([(350, 400)], .2)), ('petit glisse', lambda: doigt([(350, 400), (351, 400)], .1)), ('selenium', lambda: b.find_element(By.ID, 'b').click())):
         js("n.length=0")
         try: f()
@@ -65,7 +65,7 @@ def temoin():
     return r
 def wakame():
     b.get('http://localhost:8123/'); time.sleep(4); js("window.vus=[];window.fautes=[];addEventListener('error',e=>fautes.push(e.message));addEventListener('unhandledrejection',e=>fautes.push('promesse '+e.reason));for(const t of ['pointerdown','pointerup','pointercancel','click'])addEventListener(t,e=>vus.push(t+' '+(e.target.id||e.target.tagName)),true)")
-    r = {}
+    js("window.dits=[];new MutationObserver(()=>dits.push([Math.round(performance.now()),document.getElementById('say').textContent])).observe(document.getElementById('say'),{childList:true,characterData:true,subtree:true});const G=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async c=>{const s=await G(c),t=s.getAudioTracks()[0];dits.push([Math.round(performance.now()),'piste '+t.label+' '+t.readyState+' muette '+t.muted+' '+JSON.stringify(t.getSettings())]);for(const n of ['ended','mute','unmute'])t.addEventListener(n,()=>dits.push([Math.round(performance.now()),'piste '+n]));return s}"); r = {}
     for n, f in (('tenu .2', lambda x, y: doigt([(x, y)], .2)), ('petit glisse', lambda x, y: doigt([(x, y), (x + 1, y)], .1))):
         js("vus.length=0"); f(*ou('#fsui')[:2]); time.sleep(2.5); r[n] = js("return [vus.join(', '), document.getElementById('ft').textContent]")
     js("fno.click()"); return r
@@ -76,11 +76,20 @@ def son():
     tourne(); J('#play'); time.sleep(2.5); a = js("return [wakame.infos().moteur, wakame.infos().worklet, JSON.stringify(wakame.infos().tours)]"); time.sleep(1); return a, js("return JSON.stringify(wakame.infos().tours)")
 def capture():
     J('#cap'); time.sleep(2.5); J('#cap'); time.sleep(1.5); return js("return [document.getElementById('take').hidden, au.duration, au.error && au.error.code, document.getElementById('save').offsetWidth]")
+def touche(q): x, y, _ = ou(q); doigt([(x, y)], .1)
 def mic():
-    tourne(); J('#mic'); time.sleep(4); photo('4-micro'); a = js("return [document.getElementById('mic').textContent, document.getElementById('say').textContent, navigator.audioSession.type]"); J('#mic'); time.sleep(2); return a, js("return [document.getElementById('tname').textContent, navigator.audioSession.type, wakame.infos().moteur]")
+    js("dits.length=0"); touche('#mic'); L = []
+    for k in range(8): time.sleep(.5); L.append(js("return document.getElementById('mic').textContent"))
+    photo('4-micro'); return L, js("return [document.getElementById('tname').textContent, document.getElementById('dur').value, document.getElementById('o-dur').textContent, navigator.audioSession.type, wakame.infos().moteur, dits]")
+def vrais():
+    r = []; js("vus.length=0")
+    touche('#play'); time.sleep(2.5); r.append(js("return [wakame.infos().moteur, JSON.stringify(wakame.infos().tours), vus.join(', ')]")); touche('#play'); time.sleep(1); r.append(js("return document.getElementById('play').getAttribute('aria-label')")); return r
+def rafale():
+    js("dits.length=0"); x, y, _ = ou('#burst'); doigt([(x, y)], 2); time.sleep(1.5); return js("return [document.getElementById('tname').textContent, wakame.infos().moteur, document.getElementById('play').getAttribute('aria-label'), dits]")
+etape('wakame', wakame); etape('vrais appuis', vrais); etape('rafale', rafale); photo('4b-rafale')
 def graver():
     J('#gA'); time.sleep(7); return js("return document.getElementById('turns').textContent")
-etape('temoin', temoin); etape('wakame', wakame); etape('son', son); photo('3-lecture'); etape('graver', graver); etape('capture', capture); etape('micro', mic); etape('fautes', lambda: js("return fautes"))
+etape('son', son); photo('3-lecture'); etape('graver', graver); etape('capture', capture); etape('micro', mic); etape('fautes', lambda: js("return fautes"))
 def horsligne():
     r = b.execute_async_script("const k=arguments[0];navigator.serviceWorker.getRegistration().then(async r=>k([!!r,r&&r.active&&r.active.state,await caches.keys()]))"); sp.run(['pkill','-f','http.server 8123']); time.sleep(1); b.get('http://localhost:8123/'); time.sleep(3); tourne(); J('#play'); time.sleep(2); return r, js("return [document.title, wakame.infos().moteur, document.getElementById('tname').textContent, fiche.hidden]")
 etape('hors ligne', horsligne); photo('5-horsligne')

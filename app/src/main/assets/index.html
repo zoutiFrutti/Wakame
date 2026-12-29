@@ -636,6 +636,7 @@ async function awake() { // hors Android : l'écran reste allumé tant que ça j
   if (!navigator.wakeLock) return;
   try { if (playing && !lock) { const k = lock = await navigator.wakeLock.request('screen'); k.addEventListener('release', () => { if (lock === k) lock = null; }); } if (!playing && lock) { lock.release(); lock = null; } } catch (e) { lock = null; }
 }
+if (!app) for (const n of ['touchend', 'click']) document.addEventListener(n, () => { if (ctx && ctx.state !== 'running' && (playing || holding || recording)) ctx.resume().catch(() => {}); }, true); // Safari a refusé le son ? le prochain appui le débloque
 if (!app) document.addEventListener('visibilitychange', () => { if (document.hidden) { if (IOS) window.wakame.pause(); else save(); } else if (playing) awake(); }); // l'iPad coupe le son d'une page cachée : autant s'arrêter proprement
 async function play(on) {
   const me = ++playN, p0 = pauses; if (on) await wake(); else await boot();
