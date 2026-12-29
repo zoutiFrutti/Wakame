@@ -24,6 +24,8 @@ button,.file{transition:transform .12s,color .2s,border-color .2s,box-shadow .2s
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top{justify-content:space-between;margin-bottom:12px}
 p{margin:10px 0 0;color:var(--dim);font-size:14px}
 [hidden]{display:none!important}
+button,input,.file{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} /* sinon un appui long sur le disque sort la loupe de l'iPad */
 .sl{display:grid;grid-template-columns:1fr auto;align-items:end;font-size:15px}
 .sl output{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
 .sl input{grid-column:1/-1}
@@ -135,7 +137,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border
   <div class="row top"><h2>Capture</h2><button id="cap">Capturer la sortie</button></div>
   <div id="take" hidden>
     <audio id="au" controls style="width:100%"></audio>
-    <div class="row" style="margin-top:8px"><button id="save" hidden>Enregistrer le WAV</button><button id="back">Remettre sur la bande</button></div>
+    <div class="row" style="margin-top:8px"><button id="save">Enregistrer le WAV</button><button id="back">Remettre sur la bande</button></div>
   </div>
   <p>Deux minutes max. Une capture peut repartir sur la bande et tu recommences par-dessus.</p>
   <p>Logiciel libre, GPL-3.0.</p>
@@ -159,8 +161,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border
 #fiche #fok{color:#2bff95;font-weight:700;min-height:22px;margin-top:4px}#fiche .row{justify-content:flex-end;margin-top:6px}#fno{margin-right:auto;border-color:transparent;padding-inline:4px;color:var(--dim)}
 #fsui{border-color:var(--acc);color:#fff}#fiche.fait #fsui{background:var(--acc);color:#000;font-weight:700}
 .visite main{padding-bottom:66vh}
+.visite .deck{position:static}
 #fiche .row{position:sticky;bottom:-16px;background:#000;padding:6px 0 16px;margin-bottom:-16px}
-@media(max-height:500px) and (min-width:560px){#fiche{left:auto;right:12px;width:42vw;max-height:calc(100vh - 24px)}.visite main{margin-right:calc(42vw + 14px);grid-template-columns:minmax(0,1fr)}.visite .deck{position:static}.visite .loop{max-width:calc(100vh - 28px)}} /* téléphone couché : la fiche à droite, la page à gauche */
+@media(max-height:500px) and (min-width:560px){#fiche{left:auto;right:12px;width:42vw;max-height:calc(100vh - 24px)}.visite main{margin-right:calc(42vw + 14px);grid-template-columns:minmax(0,1fr)}.visite .loop{max-width:calc(100vh - 28px)}} /* téléphone couché : la fiche à droite, la page à gauche */
 </style>
 <div id="trou" hidden></div><div id="doigt" aria-hidden="true" hidden><b><i></i></b></div>
 <div id="fiche" role="dialog" aria-labelledby="ft" aria-describedby="fp" hidden>
@@ -571,6 +574,10 @@ async function melt(t) {
 
 /* ---------- Audio ---------- */
 const app = window.WakameApp || null; // présent seulement dans l'appli Android
+const IOS = !app && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)); // un iPad se présente comme un Mac
+// iPad : sans ça le mode silencieux coupe tout, et le micro est refusé si on ne l'annonce pas avant
+const session = t => { if (navigator.audioSession) try { navigator.audioSession.type = t; } catch (e) {} };
+if (!app) session('playback');
 let pauses = 0;  // augmente à chaque arrêt demandé par le système : tout ce qui attendait se sait périmé
 let ctx = null, node = null, booting = null, playing = false, local = null;
 function send(m, tr) { if (!node) return; if (local) local.msg(m); else node.port.postMessage(m, tr || []); }
@@ -578,6 +585,7 @@ function boot() {
   if (booting) return booting;
   return booting = (async () => {
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+    if (!app) { ctx.resume().catch(() => {}); ctx.onstatechange = () => { if (ctx.state === 'interrupted') window.wakame.pause(); }; } // Safari veut le démarrage pendant l'appui ; un appel ou Siri interrompt
     const code = makeEngine.toString() + ';registerProcessor("wakame",class extends AudioWorkletProcessor{constructor(){super();this.e=makeEngine(sampleRate,(m,t)=>this.port.postMessage(m,t||[]));this.port.onmessage=v=>this.e.msg(v.data)}process(i,o){const c=o[0];this.e.render(i[0]&&i[0][0],c[0],c[1]||c[0]);return true}})';
     try {
       const u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
@@ -623,11 +631,16 @@ function heard(m) {
 }
 const join = a => { const o = new Float32Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-let playN = 0;
+let playN = 0, lock = null;
+async function awake() { // hors Android : l'écran reste allumé tant que ça joue
+  if (!navigator.wakeLock) return;
+  try { if (playing && !lock) { const k = lock = await navigator.wakeLock.request('screen'); k.addEventListener('release', () => { if (lock === k) lock = null; }); } if (!playing && lock) { lock.release(); lock = null; } } catch (e) { lock = null; }
+}
+if (!app) document.addEventListener('visibilitychange', () => { if (document.hidden) { if (IOS) window.wakame.pause(); else save(); } else if (playing) awake(); }); // l'iPad coupe le son d'une page cachée : autant s'arrêter proprement
 async function play(on) {
   const me = ++playN, p0 = pauses; if (on) await wake(); else await boot();
   if (me !== playN || (on && p0 !== pauses)) return;
-  playing = on; send({ k: 'play', on }); if (app) app.playing(on); if (!on) rest(); else did('play');
+  playing = on; send({ k: 'play', on }); if (app) app.playing(on); else awake(); if (!on) rest(); else did('play');
   $('ico').setAttribute('d', on ? 'M6 5h4.5v14H6zM13.5 5H18v14h-4.5z' : 'M7 4.5v15l12.5-7.5z');
   $('play').setAttribute('aria-label', on ? 'Pause' : 'Lecture');
   if (on) { if (/^Appuie/.test($('say').textContent)) say('Fais tourner un cercle au doigt, en avant ou en arrière.'); requestAnimationFrame(frame); }
@@ -642,14 +655,15 @@ function openMic() {
   clearTimeout(micT); if (stream) return Promise.resolve(true); if (asking) return asking;
   const p0 = pauses;
   return asking = (async () => {
+    if (!app) session('play-and-record');
     const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     if (p0 !== pauses) { s.getTracks().forEach(t => t.stop()); return false; }
-    stream = s; micNode = ctx.createMediaStreamSource(s); micNode.connect(node);
+    stream = s; micNode = ctx.createMediaStreamSource(s); micNode.connect(node); if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(ok => setTimeout(ok, 600))]);
     s.getTracks().forEach(t => { t.onended = () => { if (stream !== s) return; if (recording && !take.out) { send({ k: 'rec', n: 0 }); say('Le micro a été coupé. J\'ai gardé le début.'); } closeMic(); }; });
     return true;
-  })().finally(() => { asking = null; });
+  })().finally(() => { asking = null; if (!stream && !app) session('playback'); });
 }
-function closeMic() { clearTimeout(micT); if (stream) { const s = stream; stream = null; s.getTracks().forEach(t => { t.onended = null; t.stop(); }); micNode.disconnect(); } if (!playing) rest(); }
+function closeMic() { clearTimeout(micT); if (stream) { const s = stream; stream = null; s.getTracks().forEach(t => { t.onended = null; t.stop(); }); micNode.disconnect(); if (!app) session('playback'); } if (!playing) rest(); }
 function startRec(out, burst) { recs = []; recR = []; recN = 0; recording = true; take = { t: S.tape, out, burst, hush: false }; clearTimeout(micT); send({ k: 'rec', n: Math.floor(30 * ctx.sampleRate), out }); } // la bande est choisie au départ de la prise
 $('mic').onclick = async () => {
   if (recording) { send({ k: 'rec', n: 0 }); return; }
@@ -658,7 +672,7 @@ $('mic').onclick = async () => {
   try { await wake(); if (p0 !== pauses || !await openMic() || recording) return; }
   catch (e) {
     if (p0 !== pauses) return;
-    say(e && e.name === 'NotFoundError' ? 'Aucun micro trouvé sur cet appareil.' : 'Micro refusé. Autorise-le pour Wakame dans les réglages du téléphone.');
+    say(e && e.name === 'NotFoundError' ? 'Aucun micro trouvé sur cet appareil.' : 'Micro refusé. Autorise-le pour Wakame dans les réglages de l\'appareil.');
     $('say').scrollIntoView({ block: 'center' }); return;
   }
   startRec(false, false); $('mic').setAttribute('aria-pressed', 'true'); say('Ça enregistre, 30 secondes max. Appuie encore pour arrêter.');
@@ -722,18 +736,23 @@ $('back').onclick = async () => {
   if (!wavBlob) return; const t = S.tape, sr = wavRate, a = new Int16Array(await wavBlob.slice(44).arrayBuffer()), n = a.length >> 1, l = new Float32Array(n), r = new Float32Array(n);
   for (let i = 0; i < n; i++) { l[i] = a[i * 2] / 32768; r[i] = a[i * 2 + 1] / 32768; } own(l, r, sr, 'Capture', t);
 };
-$('save').hidden = !app;
 const b64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = no; f.readAsDataURL(blob); });
-$('save').onclick = async () => { // le WAV part par morceaux vers Android, qui demande où le ranger
-  $('save').disabled = true; const wav = wavBlob;
+const wavName = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return 'wakame-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.wav'; };
+$('save').onclick = async () => {
+  const wav = wavBlob; if (!wav) return;
+  if (!app) { // une appli web installée sur iPad ne sait pas télécharger : on passe par la feuille Partager
+    const f = new File([wav], wavName(), { type: 'audio/wav' });
+    if (IOS && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') window.wakame.saved(false); } return; }
+    const a = document.createElement('a'); a.href = url; a.download = f.name; a.click(); return;
+  }
+  $('save').disabled = true; // le WAV part par morceaux vers Android, qui demande où le ranger
   try {
     const step = 3 * 256 * 1024; let ok = app.saveBegin();
     for (let i = 0; ok && i < wav.size; i += step) ok = app.saveChunk(await b64(wav.slice(i, i + step)));
-    const d = new Date(), z = n => String(n).padStart(2, '0');
-    if (!ok || !app.saveEnd('wakame-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.wav')) throw 0;
+    if (!ok || !app.saveEnd(wavName())) throw 0;
   } catch (e) { window.wakame.saved(false); }
 };
-window.wakame = { // appelé par Android
+window.wakame = { // appelé par Android, ou par la page elle-même ailleurs
   async pause() { // l'appli passe derrière, ou une autre prend le son : tout s'arrête pour de vrai
     pauses++; holding = false; $('au').pause();
     if (recording) { take.hush = true; send({ k: 'rec', n: 0 }); } if (capping) stopCap(); if (playing) await play(false);
@@ -958,6 +977,7 @@ cv.addEventListener('pointermove', e => {
   pos[k.i][k.t] = (pos[k.i][k.t] + d + 1) % 1; send({ k: 'scrub', h: k.i, t: k.t, d }); if ((k.d = (k.d || 0) + Math.abs(d)) > .06) did('tourne'); if (!playing) draw();
 });
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { const k = drags.get(e.pointerId); if (!k) return; drags.delete(e.pointerId); send({ k: 'hold', h: k.i, t: k.t, on: false }); draw(); });
+cv.addEventListener('touchstart', e => { if (e.cancelable && hit(...xy(e.changedTouches[0]))) e.preventDefault(); }, { passive: false });
 addEventListener('keydown', e => { if (e.code === 'Space' && !/BUTTON|INPUT|AUDIO/.test(e.target.tagName)) { e.preventDefault(); play(!playing); } });
 
 /* Mesure cachée : cinq appuis rapides sur le titre. Dit si le téléphone a de la marge, sans rien ajouter à l'écran. */
@@ -969,8 +989,8 @@ document.querySelector('h1').onclick = () => {
     e.msg({ k: 'p', p: { mix: .5, freeze: false, vol: .8, space: .6, shine: .5, grain: .3, filt: 0, wow: .4, wear: .5, grave: [true, true], heads: [h, h, h, h] } });
     for (const t of [0, 1]) { const l = Float32Array.from({ length: sr * 3 }, (_, i) => Math.sin(i / 30) * .5); e.msg({ k: 'tape', t, l, r: l.slice(), sr, nb: 100 }); }
     e.msg({ k: 'play', on: true }); const run = sec => { const t0 = performance.now(), b = Math.floor(sec * sr / 128); for (let i = 0; i < b; i++) e.render(null, L, R); return sec * 1000 / (performance.now() - t0); };
-    run(1); const x = run(2), i = window.wakame.infos(), v = (navigator.userAgent.match(/Chrome\/(\d+)/) || [0, '?'])[1];
-    say('Moteur à fond : ' + nf(x, 1) + ' fois le temps réel. ' + (x > 3 ? 'Large.' : x > 1.6 ? 'Ça passe.' : 'Trop juste.') + ' Son ' + (ctx ? i.worklet ? 'normal' : 'en secours' : 'éteint') + ', ' + sr + ' Hz, WebView ' + v + ', ' + Math.round(i.ram / 1e6) + ' Mo.');
+    run(1); const x = run(2), i = window.wakame.infos(), v = (navigator.userAgent.match(/Chrome\/(\d+)/) || navigator.userAgent.match(/Version\/([\d.]+)/) || [0, '?'])[1];
+    say('Moteur à fond : ' + nf(x, 1) + ' fois le temps réel. ' + (x > 3 ? 'Large.' : x > 1.6 ? 'Ça passe.' : 'Trop juste.') + ' Son ' + (ctx ? i.worklet ? 'normal' : 'en secours' : 'éteint') + ', ' + sr + ' Hz, ' + (app ? 'WebView ' : 'navigateur ') + v + ', ' + Math.round(i.ram / 1e6) + ' Mo.');
   }, 60);
 };
 
@@ -986,6 +1006,7 @@ const PAS = [ // t : titre, p : texte, q : ce qu'on éclaire, v : ce qui doi
   { t: 'Ajoute des effets', p: 'Sous le disque, Boucler les gestes retient tes mouvements : bouge un curseur, relâche, et il continue tout seul.', q: '#sE' },
   { t: 'Use la bande', p: 'Graver imprime les effets dans la bande, un peu plus à chaque tour. Bande neuve te rend le son de départ.', q: '#sU' },
   { t: 'Garde le résultat', p: 'Capture jusqu\'à deux minutes, puis enregistre le fichier WAV. C\'est tout ! Pour revoir cette notice : le « ? », dans le coin du disque.', q: '#sC' }];
+if (IOS && !navigator.standalone) PAS[0].p += ' Pour l\'avoir en plein écran et sans réseau : bouton Partager de Safari, puis « Sur l\'écran d\'accueil ». Fais-le avant d\'enregistrer tes sons, ils ne suivent pas.';
 const doux = () => !matchMedia('(prefers-reduced-motion:reduce)').matches;
 let pas = -1, boite = null;
 function notice(n) {
@@ -1020,7 +1041,7 @@ const ro = new ResizeObserver(size); ro.observe(cv);
   started = readable; cook(0); cook(1); refresh(); tidy();
   const it = $('intro'); requestAnimationFrame(() => it.classList.add('go')); setTimeout(() => it.classList.add('out'), 1350); setTimeout(() => it.remove(), 1850);
   if (lost.length) say('Je n\'ai pas retrouvé le son de la bande ' + lost.join(' ni de la ') + (readable ? '.' : '. Ferme et relance l\'appli pour réessayer.'));
-  else if (!window.CSS || !CSS.supports('aspect-ratio', '1')) say('Mets à jour « Android System WebView » : la tienne est trop ancienne pour Wakame.');
+  else if (!window.CSS || !CSS.supports('aspect-ratio', '1')) say(app ? 'Mets à jour « Android System WebView » : la tienne est trop ancienne pour Wakame.' : 'Ce navigateur est trop ancien pour Wakame. Mets ton appareil à jour.');
   else { let vue = null; try { vue = localStorage.getItem('wakameNotice'); } catch (e) { vue = 1; } if (!vue) setTimeout(() => notice(0), 1400); } // première fois : on fait visiter
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintTape);
 })();

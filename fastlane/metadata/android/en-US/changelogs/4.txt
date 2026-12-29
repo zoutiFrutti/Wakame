@@ -1,0 +1,1 @@
+Long presses on the record no longer select anything. The same page now also runs on iPad and computers.

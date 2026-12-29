@@ -1,0 +1,1 @@
+Un appui long sur le disque ne sélectionne plus rien. La même page sert maintenant aussi sur iPad et ordinateur.

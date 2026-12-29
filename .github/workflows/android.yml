@@ -29,6 +29,15 @@ jobs:
           python3 -m venv /tmp/py
           /tmp/py/bin/pip install --quiet playwright==1.63.0
           /tmp/py/bin/python tests/page_test.py
+      - name: Fabriquer et tester la version web
+        run: |
+          node web/construire.mjs site
+          /tmp/py/bin/python tests/web_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site
+          include-hidden-files: true
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -59,3 +68,21 @@ jobs:
         run: |
           gh release delete test --yes --cleanup-tag || true
           gh release create test wakame-test.apk --prerelease --target "$GITHUB_SHA" --title "Version de test" --notes "Construite automatiquement depuis $GITHUB_SHA."
+
+  # La version web, prête à servir, dans la branche « web » (GitHub Pages la met en ligne)
+  version-web:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b web && git add -A
+          git -c user.name="Wakame" -c user.email="wakame@users.noreply.github.com" commit -q -m "Version web de $GITHUB_SHA"
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" web

@@ -2,7 +2,7 @@
 
 <img src="fastlane/metadata/android/fr-FR/images/icon.png" width="128" alt="Logo Wakame : un W en bande néon qui finit en algue">
 
-Looper à bande pour l'ambient, sur Android. Tu poses quelques secondes de son sur deux bandes, et jusqu'à quatre têtes de lecture tournent dessus à des vitesses différentes.
+Looper à bande pour l'ambient, sur Android et iPad. Tu poses quelques secondes de son sur deux bandes, et jusqu'à quatre têtes de lecture tournent dessus à des vitesses différentes.
 
 - **Un vinyle à huit cercles** : chaque tête a son cercle et son point sur chaque bande. Tourne-le au doigt, le son suit ta main
 - Deux bandes avec fondu, quatre têtes (vitesse, sens, hauteur, niveau, panoramique)
@@ -17,6 +17,10 @@ Pas de compte, pas de pub, pas de traceur, pas d'accès à Internet.
 ## Installer la version de test
 
 Page **Releases** du dépôt, version « Version de test », fichier `wakame-test.apk`. Il faut Android 8 ou plus récent. Elle s'installe à côté d'une future version officielle, sans la remplacer.
+
+## Sur iPad
+
+La même page s'installe depuis Safari, plein écran et sans réseau : [le mode d'emploi](docs/ipad.md).
 
 ## Construire
 
@@ -36,6 +40,8 @@ L'APK sort dans `app/build/outputs/apk/debug/`. Il faut le JDK 17 et le SDK Andr
 | `app/src/main/kotlin/.../MainActivity.kt` | Micro, choix de fichiers, enregistrement du WAV, écran allumé, priorité audio |
 | `tests/moteur.test.mjs` | Fait tourner le moteur hors navigateur |
 | `tests/page_test.py` | Fait tourner la page dans Chrome avec un faux Android et un faux micro |
+| `web/` | Fabrique la version web : icônes, manifeste, fonctionnement hors ligne |
+| `tests/web_test.py` | Teste la version web dans Chrome déguisé en iPad |
 | `docs/essai-telephone.md` | Ce qui se vérifie seulement sur un vrai téléphone |
 | `signing/test.keystore` | Clé des versions de test, publique exprès. Jamais pour une vraie sortie |
 
