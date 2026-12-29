@@ -1,0 +1,51 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+-- iOS 26.2 --
+    iPad Pro 13-inch (M5) (B7280DEA-8D5A-496C-B84F-F991F229C2BA) (Shutdown) 
+    iPad Pro 11-inch (M5) (2897D55B-D852-4AE1-B583-58719982232E) (Shutdown) 
+    iPad mini (A17 Pro) (343DA99A-2BE9-4B14-ABDE-71E313ACE11F) (Shutdown) 
+    iPad (A16) (0BAF49C7-5DE3-4DE5-9503-7412C4D6B6D9) (Shutdown) 
+    iPad Air 13-inch (M3) (D2D091E3-4C6B-409F-B568-FF406E5AE898) (Shutdown) 
+    iPad Air 11-inch (M3) (DE5242E5-94C1-421C-8F4B-168FC0B70BB4) (Shutdown) 
+-- iOS 26.4 --
+    iPad Pro 13-inch (M5) (DA68B69B-3108-4305-BDA3-B1FDAE162398) (Shutdown) 
+    iPad Pro 11-inch (M5) (411FBA9D-9BF5-44E5-A201-E88DF2BA7C73) (Shutdown) 
+    iPad mini (A17 Pro) (DF189F80-41F7-43C9-99E1-93BF2AFDA36F) (Shutdown) 
+    iPad Air 13-inch (M4) (5B1E02B2-F4CB-4D99-990C-10F6FEE8FA43) (Shutdown) 
+    iPad Air 11-inch (M4) (71EE1B96-899F-400E-ABEA-5035C295FC70) (Shutdown) 
+    iPad (A16) (1658FB41-C90F-4815-A05A-4DD5D1C9B9DE) (Shutdown) 
+-- iOS 26.5 --
+    iPad Pro 13-inch (M5) (841ABD24-B6C9-421B-A1DA-AF75DFD7C874) (Shutdown) 
+    iPad Pro 11-inch (M5) (E52FF063-C6C6-41ED-ABC5-DCA85E02BEF5) (Shutdown) 
+    iPad mini (A17 Pro) (ED1E37F8-36C5-4898-8ABF-EE702F531759) (Shutdown) 
+    iPad Air 13-inch (M4) (509F0A29-898E-4AF4-9C04-5331C4B2EE30) (Shutdown) 
+    iPad Air 11-inch (M4) (BB674A5A-607E-47FD-9BFA-9830B6BE4534) (Shutdown) 
+    iPad (A16) (B162E23C-3E15-4C71-AEEE-BEE2161DE1D6) (Shutdown) 
+-- tvOS 26.2 --
+-- tvOS 26.4 --
+-- tvOS 26.5 --
+-- watchOS 26.2 --
+-- watchOS 26.4 --
+-- watchOS 26.5 --
+-- visionOS 26.2 --
+-- visionOS 26.4 --
+-- visionOS 26.5 --
+appareil iPad (A16) com.apple.CoreSimulator.SimRuntime.iOS-26-5
+micro CompletedProcess(args=['xcrun', 'simctl', 'privacy', 'B162E23C-3E15-4C71-AEEE-BEE2161DE1D6', 'grant', 'microphone', 'com.apple.mobilesafari'], returncode=0, stdout='', stderr='')
+essai 0 Message: Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.; For documentation on this error, please visit: https://www.
+essai 1 Message: Can not connect to the Service /usr/bin/safaridriver
+
+-- navigateur : ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15', 'MacIntel', 5, 820, 1094, True, 'playback', True, True, True]
+-- notice : [True, "Deux bandes tournent en boucle, quatre têtes les lisent en même temps. On fait le tour ensemble, une minute, sur le vrai écran. Pour l'avoir en plein écran et sans réseau : bouton Partager de Safari, puis « Sur l'écran d'accueil ». Fais-le avant d'enregistrer tes sons, ils ne suivent pas."]
+-- visite : ([['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074]], False)
+-- lecture : ['éteint', False, '[[0,0],[0.25,0.25],[0.5,0.5],[0.75,0.75]]']
+-- ça avance : [[0,0],[0.25,0.25],[0.5,0.5],[0.75,0.75]]
+-- cercle au doigt : ('0', '0')
+-- capture : [False, True, None, None]
+-- partage possible : True
+-- mesure : Moteur à fond : 8,8 fois le temps réel. Large. Son éteint, 48000 Hz, navigateur 26.5, 0 Mo.
+-- RATE micro : Message: 
+
+-- fautes : []
+-- hors ligne : ([True, 'activated', ['wakame-46c00a9aa990']], ['Wakame', 'éteint', 'Sur la bande A : Cloches', False])
