@@ -25,6 +25,7 @@ button,.file{transition:transform .12s,color .2s,border-color .2s,box-shadow .2s
 p{margin:10px 0 0;color:var(--dim);font-size:14px}
 [hidden]{display:none!important}
 button,input,.file{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} /* sinon un appui long sur le disque sort la loupe de l'iPad */
 .sl{display:grid;grid-template-columns:1fr auto;align-items:end;font-size:15px}
 .sl output{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
 .sl input{grid-column:1/-1}
@@ -976,6 +977,7 @@ cv.addEventListener('pointermove', e => {
   pos[k.i][k.t] = (pos[k.i][k.t] + d + 1) % 1; send({ k: 'scrub', h: k.i, t: k.t, d }); if ((k.d = (k.d || 0) + Math.abs(d)) > .06) did('tourne'); if (!playing) draw();
 });
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { const k = drags.get(e.pointerId); if (!k) return; drags.delete(e.pointerId); send({ k: 'hold', h: k.i, t: k.t, on: false }); draw(); });
+cv.addEventListener('touchstart', e => { if (e.cancelable && hit(...xy(e.changedTouches[0]))) e.preventDefault(); }, { passive: false });
 addEventListener('keydown', e => { if (e.code === 'Space' && !/BUTTON|INPUT|AUDIO/.test(e.target.tagName)) { e.preventDefault(); play(!playing); } });
 
 /* Mesure cachée : cinq appuis rapides sur le titre. Dit si le téléphone a de la marge, sans rien ajouter à l'écran. */

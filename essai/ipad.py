@@ -22,7 +22,23 @@ b.get('http://localhost:8123/'); time.sleep(4)
 js("window.fautes=[];addEventListener('error',e=>fautes.push(e.message));addEventListener('unhandledrejection',e=>fautes.push('promesse '+e.reason))")
 etape('navigateur', lambda: js("return [navigator.userAgent, navigator.platform, navigator.maxTouchPoints, innerWidth, innerHeight, !!navigator.audioSession, navigator.audioSession&&navigator.audioSession.type, !!navigator.wakeLock, !!navigator.share, 'serviceWorker' in navigator]"))
 etape('notice', lambda: js("return [!fiche.hidden, document.getElementById('fp').textContent]")); photo('1-notice')
-def clic(q): b.find_element(By.CSS_SELECTOR, q).click()
+from selenium.webdriver.common.actions.action_builder import ActionBuilder
+from selenium.webdriver.common.actions.pointer_input import PointerInput
+DX = DY = 0
+def doigt(pts, tenir=.05):
+    a = ActionBuilder(b, mouse=PointerInput('touch', 'doigt')); p = a.pointer_action
+    p.move_to_location(int(pts[0][0] - DX), int(pts[0][1] - DY)); p.pointer_down(); p.pause(tenir)
+    for x, y in pts[1:]: p.move_to_location(int(x - DX), int(y - DY))
+    p.pointer_up(); a.perform()
+def ou(q): return js("const e=document.querySelector(arguments[0]);let r=e.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-10){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect()}return [r.left+r.width/2,r.top+r.height/2,r.width]", q)
+def clic(q): x, y, _ = ou(q); doigt([(x, y)]); time.sleep(.3)
+js("window.vus=[];addEventListener('pointerdown',e=>vus.push([Math.round(e.clientX),Math.round(e.clientY),e.pointerType,e.target.id||e.target.tagName]),true)")
+def cale():
+    global DX, DY
+    doigt([(60, 500)]); time.sleep(.5); v = js("return vus"); print('visé 60,500 reçu', v)
+    if v: DX, DY = v[-1][0] - 60, v[-1][1] - 500
+    doigt([(60, 500)]); time.sleep(.5); return DX, DY, js("return vus")
+etape('calage', cale)
 def visite():
     r = []
     for i in range(10):
@@ -33,10 +49,9 @@ etape('visite', visite)
 etape('lecture', lambda: (clic('#play'), time.sleep(2), js("return [wakame.infos().moteur, wakame.infos().worklet, JSON.stringify(wakame.infos().tours)]"))[-1])
 etape('ça avance', lambda: (time.sleep(1), js("return JSON.stringify(wakame.infos().tours)"))[-1]); photo('3-lecture')
 def scratch():
-    c = b.find_element(By.ID, 'cv'); w = c.size['width']; a = js("return JSON.stringify(wakame.infos().tours[0][0])")
-    A = ActionChains(b); A.move_to_element_with_offset(c, int(w*.452), 0).click_and_hold()
-    for k in range(1, 9): A.move_to_element_with_offset(c, int(w*.452*__import__('math').cos(k/9)), int(w*.452*__import__('math').sin(k/9)))
-    A.release().perform(); return a, js("return JSON.stringify(wakame.infos().tours[0][0])")
+    clic('#play'); time.sleep(1); M = __import__('math'); x, y, w = ou('#cv'); t = js("return wakame.infos().tetes[0][0]"); R = w*.4555; u0 = M.atan2(t[1]-w/2, t[0]-w/2); a = js("return JSON.stringify(wakame.infos().tours[0][0])")
+    doigt([(x+R*M.cos(u0+k/8), y+R*M.sin(u0+k/8)) for k in range(9)], .1); time.sleep(.3); r = a, js("return JSON.stringify(wakame.infos().tours[0][0])"), js("return vus.slice(-1)")
+    doigt([(x+R*M.cos(2), y+R*M.sin(2))], 1.5); photo('3b-appui-long'); clic('#play'); return r, js("return String(getSelection())")
 etape('cercle au doigt', scratch)
 etape('capture', lambda: (clic('#cap'), time.sleep(2.5), clic('#cap'), time.sleep(1), js("return [take.hidden === false, document.getElementById('take').hidden, au.duration, au.error && au.error.code]"))[-1])
 etape('partage possible', lambda: js("const f=new File([new Uint8Array(100)],'a.wav',{type:'audio/wav'});return navigator.canShare&&navigator.canShare({files:[f]})"))
@@ -46,6 +61,7 @@ def micro():
 etape('micro', micro)
 def horsligne():
     r = b.execute_async_script("const k=arguments[0];navigator.serviceWorker.getRegistration().then(async r=>k([!!r,r&&r.active&&r.active.state,await caches.keys()]))"); sp.run(['pkill','-f','http.server 8123']); time.sleep(1); b.get('http://localhost:8123/'); time.sleep(3); clic('#play'); time.sleep(1.5); return r, js("return [document.title, wakame.infos().moteur, document.getElementById('tname').textContent, fiche.hidden]")
+etape('rafale', lambda: (doigt([ou('#burst')[:2]], 1.2), time.sleep(4), doigt([ou('#burst')[:2]], 1.5), time.sleep(2), js("return [document.getElementById('tname').textContent, document.getElementById('say').textContent, wakame.infos().moteur]"))[-1]); photo('4b-rafale')
 etape('fautes', lambda: js("return fautes"))
 etape('hors ligne', horsligne); photo('5-horsligne')
 b.quit()
