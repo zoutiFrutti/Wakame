@@ -24,16 +24,16 @@ def marche_sans_reseau(nav, url):
     p.click('#play'); p.wait_for_timeout(900); ok(p.evaluate('wakame.infos().moteur') == 'running', 'pas de son hors ligne'); ok(not p.err, p.err); c.close()
 
 def wav_par_la_feuille_partager(nav, url):
-    c, p = ipad(nav, url); p.click('#cap'); p.wait_for_timeout(1500); p.click('#cap'); p.wait_for_selector('#save', state='visible'); p.click('#save'); p.wait_for_timeout(300)
+    c, p = ipad(nav, url); p.click('[data-p=sC]'); p.click('#cap'); p.wait_for_timeout(1500); p.click('#cap'); p.wait_for_selector('#save', state='visible'); p.click('#save'); p.wait_for_timeout(300)
     s = p.evaluate('partages'); ok(len(s) == 1 and s[0].startswith('wakame-') and '.wav audio/wav' in s[0] and int(s[0].split()[-1]) > 1e5, f'partage : {s}'); ok(not p.err, p.err); c.close()
 
 def wav_telecharge_sur_ordinateur(nav, url):
-    c = nav.new_context(accept_downloads=True); c.add_init_script("localStorage.setItem('wakameNotice', '1')"); p = c.new_page(); p.goto(url); p.wait_for_timeout(2500); p.click('#cap'); p.wait_for_timeout(1200); p.click('#cap'); p.wait_for_selector('#save', state='visible')
+    c = nav.new_context(accept_downloads=True); c.add_init_script("localStorage.setItem('wakameNotice', '1')"); p = c.new_page(); p.goto(url); p.wait_for_timeout(2500); p.click('[data-p=sC]'); p.click('#cap'); p.wait_for_timeout(1200); p.click('#cap'); p.wait_for_selector('#save', state='visible')
     with p.expect_download() as d: p.click('#save')
     ok(d.value.suggested_filename.endswith('.wav'), d.value.suggested_filename); c.close()
 
 def micro_annonce_puis_rendu(nav, url):
-    c, p = ipad(nav, url); p.click('#mic'); p.wait_for_timeout(1500); p.click('#mic'); p.wait_for_timeout(900); s = p.evaluate('sessions')
+    c, p = ipad(nav, url); p.click('[data-p=sB]'); p.click('#mic'); p.wait_for_timeout(1500); p.click('#mic'); p.wait_for_timeout(900); s = p.evaluate('sessions')
     ok(s[0] == 'playback' and 'play-and-record' in s and s[-1] == 'playback', f'session audio : {s}'); ok('Ta prise' in p.inner_text('#tname'), p.inner_text('#tname')); c.close()
 
 def page_cachee_tout_s_arrete(nav, url):

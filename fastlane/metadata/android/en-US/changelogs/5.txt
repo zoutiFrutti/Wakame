@@ -1,0 +1,1 @@
+A much calmer screen: only the record glows, and the controls sit under five tabs.

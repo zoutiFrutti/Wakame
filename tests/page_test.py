@@ -191,10 +191,17 @@ def notice_se_joue_sur_le_vrai_ecran(b):
 
 def grands_caracteres(b):
     b.js("document.querySelectorAll('style').forEach(s => { s.textContent = s.textContent.replace(/(font-size:|font:(?:500 )?)(\\d+)px/g, (m, a, n) => a + n * 1.5 + 'px'); })"); b.att(300)
-    ok(b.js('document.documentElement.scrollWidth') <= 360, 'la page déborde en largeur')
-    ok(b.js("[...document.querySelectorAll('button')].filter(x => x.offsetWidth && (x.scrollWidth > x.clientWidth + 1 || x.getBoundingClientRect().right > 360)).map(x => x.id || x.textContent).join()") == '', 'boutons coupés')
+    for o in 'TBEUC':
+        b.clic(f'[data-p=s{o}]'); b.att(120)
+        ok(b.js('document.documentElement.scrollWidth') <= 360, 'la page déborde en largeur')
+        ok(b.js("[...document.querySelectorAll('button')].filter(x => x.offsetWidth && (x.scrollWidth > x.clientWidth + 1 || x.getBoundingClientRect().right > 360)).map(x => x.id || x.textContent).join()") == '', 'boutons coupés')
+        ok(b.js("[...document.querySelectorAll('.sl span')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent).join()") == '', 'noms de réglages coupés')
     b.p.click('#help'); [(b.att(120), ok(b.js("fsui.getBoundingClientRect().bottom <= innerHeight && fiche.scrollWidth <= fiche.clientWidth"), 'notice coupée'), b.p.click('#fsui')) for _ in range(10)]
-    ok(b.js("[...document.querySelectorAll('.sl span')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent).join()") == '', 'noms de réglages coupés')
+
+def un_panneau_a_la_fois(b):
+    for o in 'TBEUC':
+        b.p.click(f'[data-p=s{o}]'); ok(b.js("[...document.querySelectorAll('.side section')].filter(x => x.offsetHeight).map(x => x.id).join()") == 's' + o, 'mauvais panneau pour ' + o)
+        ok(b.p.get_attribute(f'[data-p=s{o}]', 'aria-selected') == 'true', 'onglet pas annoncé')
 
 TESTS = [f for f in list(globals().values()) if callable(f) and getattr(f, '__code__', None) and f.__code__.co_varnames[:1] == ('b',) and f.__code__.co_argcount == 1]
 def main():

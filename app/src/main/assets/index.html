@@ -10,16 +10,16 @@
   https://www.gnu.org/licenses/gpl-3.0.html — fourni SANS AUCUNE GARANTIE.
 -->
 <style>
-:root{color-scheme:dark;--bg:#000;--line:#26262c;--ink:#fff;--dim:#a9a9b4;--acc:#ff3b3b;--ta:#ff3b3b;--tb:#b450ff;--c:var(--acc)}
+:root{color-scheme:dark;--bg:#000;--fond:#141418;--haut:#26262d;--ink:#fff;--dim:#a9a9b4;--acc:#ff3b3b;--ta:#ff3b3b;--tb:#b450ff;--c:var(--acc)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-main{display:grid;gap:14px;max-width:1120px;margin:auto;padding:0 16px 40px}
-section{border:1px solid var(--line);border-radius:26px;padding:18px}
-h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;color:#ffe9e9;text-shadow:0 0 6px var(--ta),0 0 22px var(--ta)}
+main{display:grid;gap:10px;max-width:1120px;margin:auto;padding:0 16px 32px}
+section{padding:0}
+h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;color:#fff}
 h2{font-size:18px;margin:0;font-weight:700}
-button,.file{font:500 15px/1.2 system-ui,sans-serif;color:var(--ink);background:#000;border:1.5px solid #3c3c46;border-radius:22px;min-height:44px;padding:10px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
-button[aria-pressed=true],button[aria-selected=true]{color:var(--c);border-color:var(--c);box-shadow:0 0 14px -2px var(--c),inset 0 0 12px -4px var(--c)}
-button,.file{transition:transform .12s,color .2s,border-color .2s,box-shadow .2s}button:active,.file:active{transform:scale(.95)}button:disabled{opacity:.4}
+button,.file{font:500 15px/1.2 system-ui,sans-serif;color:var(--ink);background:var(--fond);border:0;border-radius:22px;min-height:44px;padding:10px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button[aria-pressed=true],button[aria-selected=true]{color:var(--c);background:var(--haut)}
+button,.file{transition:transform .12s,color .2s,background .2s}button:active,.file:active{transform:scale(.95)}button:disabled{opacity:.4}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top{justify-content:space-between;margin-bottom:12px}
 p{margin:10px 0 0;color:var(--dim);font-size:14px}
@@ -30,14 +30,13 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} /* si
 .sl output{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
 .sl input{grid-column:1/-1}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4em),1fr));gap:8px 18px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:pan-y;cursor:pointer;filter:drop-shadow(0 0 5px var(--c));--c:var(--acc);--a:0%;--p:50%}
-input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,rgb(255 255 255/.14) var(--a),var(--c) var(--a) var(--p),rgb(255 255 255/.14) var(--p))}
-input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,rgb(255 255 255/.14) var(--a),var(--c) var(--a) var(--p),rgb(255 255 255/.14) var(--p))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11.5px;border-radius:50%;background:radial-gradient(circle,#fff 2.3px,var(--c) 3px 8.4px,#000 9.2px);border:1.5px solid var(--c)}
-input[type=range]::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#fff 2.3px,var(--c) 3px 8.4px,#000 9.2px);border:1.5px solid var(--c)}
-input[type=range]:disabled{opacity:.35;filter:none}
-@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}header{grid-column:1/-1}.deck{position:sticky;top:12px}.side{display:grid;gap:14px}}
-@media(max-width:859px){.side{display:contents}}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:pan-y;cursor:pointer;--c:var(--acc);--a:0%;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,rgb(255 255 255/.14) var(--a),var(--c) var(--a) var(--p),rgb(255 255 255/.14) var(--p))}
+input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,rgb(255 255 255/.14) var(--a),var(--c) var(--a) var(--p),rgb(255 255 255/.14) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8.5px;border-radius:50%;background:var(--c);border:0}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--c);border:0}
+input[type=range]:disabled{opacity:.35}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:44px}header{grid-column:1/-1}.deck{position:sticky;top:12px}.side{margin-top:22px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -58,7 +57,8 @@ input[type=range]:disabled{opacity:.35;filter:none}
 <style>
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:14px}
 header{flex-wrap:wrap}header .row{flex-wrap:nowrap}header button{padding:10px 13px}
-h1{display:flex;align-items:center;gap:5px;font-size:23px}.logo{width:38px;height:32px;flex:none;filter:drop-shadow(0 0 5px #ff3b3b88)}
+h1{display:flex;align-items:center;gap:5px;font-size:23px}.logo{width:38px;height:32px;flex:none}
+header button{background:none;color:var(--dim)}
 </style>
 <header>
   <h1><svg class="logo" viewBox="22 27 66 55" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(54 54) scale(.9) translate(-53.5 -53.5)"><path d="M25.0 35.5C25.6 38.1 27.2 46.0 28.6 51.0C30.0 56.0 31.8 62.1 33.2 65.5C34.6 68.9 35.7 71.2 37.0 71.5C38.3 71.8 39.7 70.0 41.0 67.5C42.3 65.0 43.4 59.5 44.6 56.5C45.8 53.5 46.9 50.1 48.0 49.5C49.1 48.9 50.2 50.8 51.4 53.0C52.6 55.2 54.0 60.3 55.4 63.0C56.8 65.7 58.8 68.0 59.5 69.0" stroke="#FF3B3B" stroke-width="5"/><path d="M63.6 68.0C63.8 67.7 64.3 67.0 64.7 66.5C65.1 66.0 65.6 65.5 66.0 65.0C66.4 64.6 66.9 64.1 67.2 63.6C67.5 63.0 67.7 62.5 67.8 61.8C67.8 61.2 67.7 60.5 67.5 59.7C67.3 59.0 66.9 58.1 66.6 57.3C66.3 56.6 65.8 55.7 65.7 55.0C65.6 54.2 65.8 53.6 66.1 53.1C66.4 52.5 66.9 52.1 67.6 51.7C68.2 51.3 69.1 51.1 69.9 50.8C70.8 50.5 71.8 50.3 72.7 50.0C73.5 49.8 74.4 49.5 75.0 49.2C75.6 48.8 76.2 48.4 76.5 47.8C76.8 47.3 76.9 46.7 76.8 46.0C76.8 45.3 76.5 44.5 76.2 43.6C75.9 42.8 75.4 41.9 75.1 41.1C74.8 40.2 74.4 39.4 74.2 38.6C74.0 37.8 73.9 37.1 74.1 36.5C74.2 35.9 74.6 35.4 75.1 34.9C75.6 34.5 76.4 34.2 77.1 33.9C77.9 33.6 78.9 33.4 79.8 33.2C80.7 32.9 82.0 32.6 82.4 32.4" stroke="#A81DFF" stroke-width="5"/><path d="M61.0 67.0C61.0 66.8 61.1 66.1 61.1 65.6C61.2 65.1 61.4 64.7 61.5 64.2C61.7 63.7 61.8 63.3 61.9 62.8C62.1 62.3 62.2 61.9 62.2 61.4C62.2 60.9 62.2 60.5 62.0 60.0C61.9 59.6 61.7 59.2 61.4 58.7C61.1 58.3 60.6 57.8 60.3 57.4C59.9 56.9 59.4 56.5 59.0 56.0C58.7 55.6 58.3 55.1 58.1 54.7C57.9 54.2 57.7 53.7 57.7 53.2C57.6 52.8 57.6 52.2 57.8 51.7C57.9 51.3 58.2 50.8 58.5 50.4C58.8 49.9 59.3 49.5 59.7 49.0C60.1 48.6 60.6 48.2 61.1 47.8C61.5 47.4 62.0 47.1 62.4 46.7C62.8 46.3 63.2 45.9 63.5 45.5C63.8 45.1 64.0 44.7 64.1 44.3C64.3 43.8 64.3 43.4 64.3 42.9C64.2 42.4 64.1 41.9 63.9 41.4C63.7 40.9 63.4 40.4 63.1 39.9C62.9 39.3 62.5 38.8 62.3 38.2C62.0 37.7 61.6 36.9 61.4 36.7" stroke="#A81DFF" stroke-width="4"/><circle cx="61.8" cy="69.6" r="5.7" fill="#000" stroke="#FF3B3B" stroke-width="3.6"/></g></svg>Wakame</h1>
@@ -66,22 +66,22 @@ h1{display:flex;align-items:center;gap:5px;font-size:23px}.logo{width:38px;heigh
 </header>
 
 <style>
-.deck{padding:6px 6px 16px;margin-inline:-9px}
+.deck{margin-inline:-6px}
 .loop{position:relative;width:100%;max-width:520px;margin:auto;aspect-ratio:1}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:50%}
 .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .mid button{pointer-events:auto}
-#help{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border-radius:50%;font-weight:700;font-size:18px;color:var(--dim)}
-#play{width:23%;aspect-ratio:1;border-radius:50%;border:3px solid var(--acc);color:var(--acc);padding:0;box-shadow:0 0 26px -2px var(--acc),inset 0 0 20px -4px var(--acc)}
-#play svg{width:42%;height:42%;fill:currentColor}
-.ab{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;max-width:480px;margin:6px auto 0;padding:0 6px;font-weight:700;font-size:18px}
-.ab input{--p:0%;--c:var(--ta)}.ab span:first-child,#tA{color:var(--ta);--c:var(--ta)}.ab span:last-child,#tB{color:var(--tb);--c:var(--tb)}
+#help{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border-radius:50%;font-weight:600;font-size:17px;color:var(--dim);background:none}
+#play{width:23%;aspect-ratio:1;border-radius:50%;color:#fff;padding:0;background:none}
+#play svg{width:46%;height:46%;fill:currentColor}
+.ab{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;max-width:480px;margin:4px auto 0;padding:0 6px;font-weight:600;font-size:16px}
+.ab input{--p:0%;--c:#e4e4ea}.ab span:first-child,#tA{color:var(--ta);--c:var(--ta)}.ab span:last-child,#tB{color:var(--tb);--c:var(--tb)}
 .act{display:flex;flex-wrap:wrap;gap:8px;max-width:480px;margin:6px auto 4px;padding:0 6px}
-#burst{flex:1 1 150px;min-height:60px;font-size:18px;font-weight:700;--c:var(--ta);color:var(--ta);border-color:var(--ta);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#burst{flex:1 1 150px;min-height:56px;border-radius:28px;font-size:17px;font-weight:700;--c:var(--ta);color:var(--ta);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #burst[aria-pressed=true]{background:var(--ta);color:#000}
-#bsrc{flex:0 1 auto;min-width:92px;min-height:60px}#freeze{flex:0 1 auto;min-width:92px}#gest,#gclr{flex:1 1 150px}
+#bsrc,#freeze{flex:0 1 auto;min-width:76px;min-height:56px;border-radius:28px}
 .sl.lp span::after{content:" en boucle";color:var(--c,var(--acc));font-size:13px}
-#say{max-width:480px;margin:4px auto 0;padding:0 6px;min-height:21px}
+#say{max-width:480px;margin:4px auto 0;padding:0 6px;min-height:21px;text-align:center;transition:opacity .6s}
 </style>
 <section class="deck" aria-label="Bandes">
   <div class="loop">
@@ -92,77 +92,80 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border
     <button id="help" aria-label="Notice">?</button>
   </div>
   <div class="ab"><span>A</span><input type="range" id="mix" min="0" max="1" step=".01" aria-label="Fondu entre la bande A et la bande B"><span>B</span></div>
-  <div class="act"><button id="burst" aria-description="Maintenir pour enregistrer. Avec un lecteur d'écran, utilise plutôt Enregistrer.">Rafale</button><button id="bsrc" aria-label="Source de la rafale"></button><button id="freeze" aria-pressed="false">Figer</button><button id="gest" aria-pressed="false">Boucler les gestes</button><button id="gclr" hidden>Effacer les gestes</button></div>
-  <p id="say" role="status">Appuie sur lecture, puis fais tourner les cercles au doigt.</p>
+  <div class="act"><button id="burst" aria-description="Maintenir pour enregistrer. Avec un lecteur d'écran, utilise plutôt Enregistrer.">Rafale</button><button id="bsrc" aria-label="Source de la rafale"></button><button id="freeze" aria-pressed="false">Figer</button></div>
+  <p id="say" role="status">Appuie au centre pour lancer.</p>
 </section>
 
 <div class="side">
 <style>
+#onglets{display:flex;flex-wrap:wrap;justify-content:space-between;max-width:480px;margin:0 auto 14px}
+#onglets button{background:none;color:var(--dim);font-size:15px;padding:10px 4px;border-radius:12px;position:relative}
+#onglets button[aria-selected=true]{color:#fff}#onglets button[aria-selected=true]::after{content:"";position:absolute;left:4px;right:4px;bottom:5px;height:2px;border-radius:1px;background:var(--acc)}
+.side .row button,.side .file{padding-inline:12px}
+.side section{max-width:480px;margin:auto;min-height:15em}
 #heads{display:grid;grid-template-columns:repeat(auto-fit,minmax(4em,1fr));gap:6px;margin-bottom:12px}
-#heads span{letter-spacing:-.03em}#heads button{padding:6px 1px;min-height:56px;flex-direction:column;gap:3px;border-radius:18px;font-size:13px}
-#heads b{font-size:18px;line-height:1;color:var(--c);text-shadow:0 0 12px var(--c)}
+#heads span{letter-spacing:-.03em}#heads button{padding:6px 1px;min-height:56px;flex-direction:column;gap:3px;border-radius:18px;font-size:13px;color:var(--dim)}
+#heads b{font-size:17px;line-height:1;color:var(--c)}#heads button[aria-selected=true]{color:#fff}
 #heads .off:not([aria-selected=true]){opacity:.6}
 </style>
-<section id="sT" aria-label="Têtes de lecture">
-  <div class="row top"><h2>Têtes</h2><button id="snap" aria-pressed="true">Vitesses justes</button></div>
+<div id="onglets" role="tablist" aria-label="Réglages"><button role="tab" data-p="sT">Têtes</button><button role="tab" data-p="sB">Bande</button><button role="tab" data-p="sE">Effets</button><button role="tab" data-p="sU">Usure</button><button role="tab" data-p="sC">Capture</button></div>
+<section id="sT" role="tabpanel" aria-label="Têtes de lecture">
   <div id="heads" role="tablist"></div>
   <div id="hp">
-    <div class="row" style="margin-bottom:12px"><button id="hon">Active</button><button id="hrev">À l'envers</button></div>
+    <div class="row" style="margin-bottom:12px"><button id="hon">Active</button><button id="hrev">À l'envers</button><button id="snap" aria-pressed="true">Vitesses justes</button></div>
     <div class="grid" id="hs"></div>
   </div>
 </section>
 
-<section id="sB" aria-label="Son des bandes">
-  <div class="row top"><h2>Bande</h2><div class="row" role="tablist"><button id="tA" role="tab" aria-label="Bande A">A</button><button id="tB" role="tab" aria-label="Bande B">B</button></div></div>
-  <div class="row"><button id="mic">Enregistrer</button><label class="file" for="file">Importer un son</label><input type="file" id="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.opus,.flac" style="position:absolute;opacity:0;width:1px;height:1px"></div>
+<section id="sB" role="tabpanel" hidden aria-label="Son des bandes">
+  <div class="row"><span class="row" role="tablist" aria-label="Quelle bande"><button id="tA" role="tab" aria-label="Bande A">A</button><button id="tB" role="tab" aria-label="Bande B">B</button></span><button id="mic">Enregistrer</button><label class="file" for="file">Importer</label><input type="file" id="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.opus,.flac" style="position:absolute;opacity:0;width:1px;height:1px"></div>
   <div class="row" id="lib" style="margin-top:8px"></div>
   <p id="tname"></p>
   <div class="grid" id="ts" style="margin-top:10px"></div>
 </section>
 
-<section id="sE" aria-label="Effets">
-  <div class="row top"><h2>Effets</h2><button id="zero">Remettre à plat</button></div>
+<section id="sE" role="tabpanel" hidden aria-label="Effets">
   <div class="grid" id="fx"></div>
+  <div class="row" style="margin-top:12px"><button id="gest" aria-pressed="false">Boucler les gestes</button><button id="gclr" hidden>Effacer les gestes</button><button id="zero">Tout à zéro</button></div>
 </section>
 
-<section id="sU" aria-label="Usure">
-  <div class="row top"><h2>Usure</h2><div class="row"><button id="gA" style="--c:var(--ta)">Graver A</button><button id="gB" style="--c:var(--tb)">Graver B</button></div></div>
-  <p style="margin:0 0 10px">À chaque tour, les effets s'impriment dans la bande.</p>
+<section id="sU" role="tabpanel" hidden aria-label="Usure">
+  <div class="row"><button id="gA" style="--c:var(--ta)">Graver A</button><button id="gB" style="--c:var(--tb)">Graver B</button></div>
+  <p style="margin:10px 0">À chaque tour, les effets s'impriment dans la bande.</p>
   <div id="us"></div>
   <p id="turns" style="margin:0 0 10px"></p>
   <div class="row"><button id="fresh">Bande neuve</button><button id="keepw">Garder l'usure</button></div>
 </section>
 
-<section id="sC" aria-label="Capture">
-  <div class="row top"><h2>Capture</h2><button id="cap">Capturer la sortie</button></div>
-  <div id="take" hidden>
+<section id="sC" role="tabpanel" hidden aria-label="Capture">
+  <div class="row"><button id="cap">Capturer la sortie</button></div>
+  <div id="take" style="margin-top:12px" hidden>
     <audio id="au" controls style="width:100%"></audio>
     <div class="row" style="margin-top:8px"><button id="save">Enregistrer le WAV</button><button id="back">Remettre sur la bande</button></div>
   </div>
-  <p>Deux minutes max. Une capture peut repartir sur la bande et tu recommences par-dessus.</p>
-  <p>Logiciel libre, GPL-3.0.</p>
+  <p>Deux minutes max.</p>
+  <p>Wakame est un logiciel libre, GPL-3.0.</p>
 </section>
 </div>
 </main>
 
 <style>
-#trou{position:fixed;left:0;top:0;z-index:7;pointer-events:none;border-radius:30px;border:1.5px solid rgb(255 255 255/.55);box-shadow:0 0 0 300vmax rgb(0 0 0/.8),0 0 22px 2px var(--acc)}
-#trou.rien{border-color:transparent;box-shadow:0 0 0 300vmax rgb(0 0 0/.8)}
+#trou{position:fixed;left:0;top:0;z-index:7;pointer-events:none;border-radius:30px;box-shadow:0 0 0 300vmax rgb(0 0 0/.82)}
 #doigt{position:fixed;left:0;top:0;width:0;height:0;z-index:8;pointer-events:none}
-#doigt i{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:rgb(255 255 255/.3);border:2px solid #fff;box-shadow:0 0 16px rgb(255 255 255/.7)}
+#doigt i{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:rgb(255 255 255/.35)}
 #doigt.tape i{animation:tape 1.5s ease-in-out infinite}#doigt.tiens i{animation:tiens 2.8s ease-in-out infinite}#doigt.glisse i{animation:glisse 2.6s ease-in-out infinite}
 #doigt.tourne b{position:absolute;left:0;top:0;width:0;height:0;animation:tourne 3s ease-in-out infinite}#doigt.tourne i{top:calc(-19px - var(--r))}
 @keyframes tape{0%,100%{transform:scale(1.25);opacity:.5}45%,60%{transform:scale(.8);opacity:1}}
 @keyframes tiens{0%,100%{transform:scale(1.35);opacity:0}18%,72%{transform:scale(.85);opacity:1}}
 @keyframes glisse{0%,100%{transform:translateX(calc(var(--r)*-1))}50%{transform:translateX(var(--r))}}
 @keyframes tourne{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}}
-#fiche{position:fixed;z-index:8;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;max-height:62vh;margin:auto;overflow:auto;background:#000;border:1.5px solid var(--acc);border-radius:26px;padding:16px 18px;box-shadow:0 0 26px -4px var(--acc)}
+#fiche{position:fixed;z-index:8;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;max-height:62vh;margin:auto;overflow:auto;background:#17171c;border-radius:26px;padding:16px 18px}
 #fiche h2{font-size:20px;line-height:1.2;outline:none}#fiche p{color:#e2e2e8;font-size:15px;margin:8px 0 0}#fiche .n{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
-#fiche #fok{color:#2bff95;font-weight:700;min-height:22px;margin-top:4px}#fiche .row{justify-content:flex-end;margin-top:6px}#fno{margin-right:auto;border-color:transparent;padding-inline:4px;color:var(--dim)}
-#fsui{border-color:var(--acc);color:#fff}#fiche.fait #fsui{background:var(--acc);color:#000;font-weight:700}
+#fiche #fok{color:#2bff95;font-weight:700;min-height:22px;margin-top:4px}#fiche .row{justify-content:flex-end;margin-top:6px}#fiche .row button{background:none}#fno{margin-right:auto;padding-inline:4px;color:var(--dim)}
+#fiche #fsui{background:var(--haut)}#fiche.fait .row #fsui{background:var(--acc);color:#000;font-weight:700}
 .visite main{padding-bottom:66vh}
 .visite .deck{position:static}
-#fiche .row{position:sticky;bottom:-16px;background:#000;padding:6px 0 16px;margin-bottom:-16px}
+#fiche .row{position:sticky;bottom:-16px;background:#17171c;padding:6px 0 16px;margin-bottom:-16px}
 @media(max-height:500px) and (min-width:560px){#fiche{left:auto;right:12px;width:42vw;max-height:calc(100vh - 24px)}.visite main{margin-right:calc(42vw + 14px);grid-template-columns:minmax(0,1fr)}.visite .loop{max-width:calc(100vh - 28px)}} /* téléphone couché : la fiche à droite, la page à gauche */
 </style>
 <div id="trou" hidden></div><div id="doigt" aria-hidden="true" hidden><b><i></i></b></div>
@@ -429,7 +432,7 @@ function makeEngine(sr, post) {
 <script>
 {
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const say = t => { $('say').textContent = t; };
+let sayT; const say = t => { const e = $('say'); e.textContent = t; e.style.opacity = 1; clearTimeout(sayT); sayT = setTimeout(() => { e.style.opacity = 0; }, 12000); }; // le message s'efface, l'écran reste calme
 let did = () => {}; // la notice écoute ici ce que la personne vient de faire
 const COL = ['#ffe53b', '#00eaff', '#ff8fe0', '#2bff95'], TUBE = ['#ff3b3b', '#a81dff'], CORE = ['#ffdcdc', '#ecd6ff'];
 const RATIOS = [1 / 4, 1 / 3, 3 / 8, 1 / 2, 2 / 3, 3 / 4, 1, 5 / 4, 4 / 3, 3 / 2, 2];
@@ -644,7 +647,7 @@ async function play(on) {
   playing = on; send({ k: 'play', on }); if (app) app.playing(on); else awake(); if (!on) rest(); else did('play');
   $('ico').setAttribute('d', on ? 'M6 5h4.5v14H6zM13.5 5H18v14h-4.5z' : 'M7 4.5v15l12.5-7.5z');
   $('play').setAttribute('aria-label', on ? 'Pause' : 'Lecture');
-  if (on) { if (/^Appuie/.test($('say').textContent)) say('Fais tourner un cercle au doigt, en avant ou en arrière.'); requestAnimationFrame(frame); }
+  if (on) { if (/^Appuie/.test($('say').textContent)) say('Fais tourner un cercle au doigt.'); requestAnimationFrame(frame); }
 }
 $('play').onclick = () => play(!playing);
 $('freeze').onclick = () => { S.freeze = !S.freeze; $('freeze').setAttribute('aria-pressed', S.freeze); push(); };
@@ -831,7 +834,7 @@ for (const box in DEFS) for (const [id, name, lo, hi, st, g, set, txt, def] of D
   const d = document.createElement('label'); d.className = 'sl'; d.dataset.id = id;
   d.innerHTML = `<span>${name}</span><output id="o-${id}" for="${id}"></output><input type="range" id="${id}" min="${lo}" max="${hi}" step="${st}">`;
   $(box).append(d); const r = d.lastChild, o = d.children[1], rd = g || (() => S[id]), wr = set || (v => { S[id] = v; });
-  const paint = () => { const f = (r.value - lo) / (hi - lo) * 100, two = lo === -hi; r.style.setProperty('--a', (two ? Math.min(50, f) : 0) + '%'); r.style.setProperty('--p', (two ? Math.max(50, f) : f) + '%'); r.style.setProperty('--c', box === 'hs' ? COL[S.sel] : 'var(--acc)'); o.textContent = txt(); r.setAttribute('aria-valuetext', o.textContent); };
+  const paint = () => { const f = (r.value - lo) / (hi - lo) * 100, two = lo === -hi; r.style.setProperty('--a', (two ? Math.min(50, f) : 0) + '%'); r.style.setProperty('--p', (two ? Math.max(50, f) : f) + '%'); r.style.setProperty('--c', box === 'hs' ? COL[S.sel] : box === 'ts' ? 'var(--t' + 'ab'[S.tape] + ')' : '#e4e4ea'); o.textContent = txt(); r.setAttribute('aria-valuetext', o.textContent); };
   const key = () => box === 'hs' ? id + '.' + S.sel : id;
   reg[id] = (v, h) => { if (h < 0 || h === S.sel) { wr(v); r.value = v; paint(); if (h >= 0) tabs(); return; } const was = S.sel; S.sel = h; wr(v); S.sel = was; tabs(); };
   const put = v => { mark(box + id + S.sel + S.tape); if (LOOPS[box]) gmove(key(), v); wr(v); paint(); if (box === 'hs') tabs(); push(); };
@@ -841,7 +844,7 @@ for (const box in DEFS) for (const [id, name, lo, hi, st, g, set, txt, def] of D
   show.push(() => { r.value = rd(); paint(); });
 }
 reg.mix = v => { S.mix = v; paintMix(); };
-function paintMix() { const m = $('mix'), v = S.mix, c = [[255, 59, 59], [180, 80, 255]]; m.value = v; m.style.setProperty('--p', v * 100 + '%'); m.style.setProperty('--c', 'rgb(' + c[0].map((x, i) => Math.round(x + (c[1][i] - x) * v)).join(' ') + ')'); m.setAttribute('aria-valuetext', Math.round((1 - v) * 100) + ' % A, ' + Math.round(v * 100) + ' % B'); }
+function paintMix() { const m = $('mix'), v = S.mix; m.value = v; m.setAttribute('aria-valuetext', Math.round((1 - v) * 100) + ' % A, ' + Math.round(v * 100) + ' % B'); }
 $('mix').oninput = e => { mark('mix'); gmove('mix', +e.target.value); reg.mix(+e.target.value); push(); draw(); did('mix'); };
 $('mix').onchange = () => gend('mix');
 
@@ -857,6 +860,8 @@ $('snap').onclick = () => { mark('snap'); S.snap = !S.snap; if (S.snap) S.heads.
 $('tA').onclick = () => { S.tape = 0; refresh(); push(); }; $('tB').onclick = () => { S.tape = 1; refresh(); push(); };
 $('lib').innerHTML = Object.keys(LIB).map(k => `<button data-s="${k}">${LIB[k][0]}</button>`).join('');
 $('lib').onclick = e => { const b = e.target.closest('button'); if (b) setSound(b.dataset.s, LIB[b.dataset.s][0], S.tape).then(tidy); };
+const onglet = id => { document.querySelectorAll('#onglets button').forEach(b => { const on = b.dataset.p === id; b.setAttribute('aria-selected', on); $(b.dataset.p).hidden = !on; }); };
+$('onglets').onclick = e => { const b = e.target.closest('button'); if (b) onglet(b.dataset.p); }; onglet('sT');
 $('zero').onclick = () => { mark('zero'); lastKey = ''; Object.assign(S, { space: 0, shine: 0, wow: 0, grain: 0, filt: 0 }); for (const k of ['space', 'shine', 'wow', 'grain', 'filt']) delete S.gest[k]; refresh(); push(); };
 $('dice').onclick = () => {
   mark('dice'); lastKey = ''; const r = Math.random, pick = a => a[Math.floor(r() * a.length)];
@@ -902,32 +907,25 @@ function size() {
   for (const c of [cv, halo.c, ...discs.map(d => d.c), ...base.map(d => d.c)]) c.width = c.height = Math.round(W * dpr);
   rings = [[0, 1, 2, 3].map(i => 164 * K - i * pitch), [0, 1, 2, 3].map(i => 100.5 * K - i * pitch)]; paintBase(); paintTape();
 }
-function paintBase() {
+function paintBase() { // deux bandes : un bord lumineux chacune, le point de départ de la boucle, rien d'autre
   const full = (x, r) => { x.beginPath(); x.arc(W / 2, W / 2, r, 0, 7); };
   base.forEach(({ x }, t) => {
-    const R = rings[t], a = R[0] + pitch * .5, z = R[3] - pitch * .5;
+    const R = rings[t], a = R[0] + pitch * .62, z = R[3] - pitch * .5;
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
-    if (x.createConicGradient) { // le reflet en ailes de papillon d'un vrai vinyle
-      const c = x.createConicGradient(-.9, W / 2, W / 2); for (const [o, k] of [[0, .13], [.09, 0], [.41, 0], [.5, .13], [.59, 0], [.91, 0], [1, .13]]) c.addColorStop(o, 'rgb(255 255 255/' + k + ')');
-      x.strokeStyle = c; x.lineWidth = a - z; full(x, (a + z) / 2); x.stroke();
-    }
-    x.strokeStyle = TUBE[t]; x.lineWidth = 1; x.globalAlpha = .4; for (let i = 1; i < 4; i++) { full(x, R[i] + pitch / 2); x.stroke(); } x.globalAlpha = 1; // un filet entre les cercles
-    for (const r of [a, z]) { full(x, r); x.shadowColor = x.strokeStyle = TUBE[t]; x.lineWidth = 2.4; for (const h of [16, 6]) { x.shadowBlur = h * dpr; x.stroke(); } x.shadowBlur = 0; x.lineWidth = .9; x.strokeStyle = CORE[t]; x.stroke(); }
-    x.strokeStyle = '#fff'; x.lineWidth = 3 * K; x.beginPath(); x.moveTo(W / 2 - 3 * K, W / 2 - z); x.lineTo(W / 2 + 3 * K, W / 2 - a); x.stroke(); // la collure
+    full(x, a); x.shadowColor = x.strokeStyle = TUBE[t]; x.shadowBlur = 9 * dpr; x.lineWidth = 1.6 * K; x.stroke(); x.shadowBlur = 0;
+    x.strokeStyle = '#fff'; x.globalAlpha = .4; x.lineWidth = 1.2 * K; x.beginPath(); x.moveTo(W / 2, W / 2 - z); x.lineTo(W / 2, W / 2 - a); x.stroke(); x.globalAlpha = 1; // la collure
   });
   const x = halo.x; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
-  [0, 1].forEach(t => { for (const r of [rings[t][0] + pitch * .5, rings[t][3] - pitch * .5]) { full(x, r); x.shadowColor = x.strokeStyle = TUBE[t]; x.lineWidth = 4; for (const h of [46, 22]) { x.shadowBlur = h * K * dpr; x.stroke(); } x.shadowBlur = 0; x.lineWidth = 1.6; x.strokeStyle = '#fff'; x.stroke(); } });
+  [0, 1].forEach(t => { full(x, rings[t][0] + pitch * .62); x.shadowColor = x.strokeStyle = TUBE[t]; x.lineWidth = 2.5 * K; for (const h of [40, 16]) { x.shadowBlur = h * K * dpr; x.stroke(); } x.shadowBlur = 0; });
 }
-function paintTape() { // l'onde de la bande, gravée dans chacun de ses quatre cercles
+function paintTape() { // l'onde de la bande, une seule fois, en fond ; par-dessus, un sillon fin par tête
   if (!W) return;
   discs.forEach(({ x }, t) => {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(base[t].c, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.strokeStyle = TUBE[t];
-    const n = peaks[t].length, dir = peaks[t].map((v, j) => { const b = ang((j + .5) / n); return [Math.cos(b), Math.sin(b), Math.max(.6, v * pitch * .34)]; });
-    rings[t].forEach((r, i) => {
-      x.globalAlpha = S.heads[i].on ? 1 : .28; x.lineWidth = Math.max(1, r * 2 * Math.PI / n * .42); x.beginPath();
-      for (const [q, w, e] of dir) { x.moveTo(W / 2 + q * (r - e), W / 2 + w * (r - e)); x.lineTo(W / 2 + q * (r + e), W / 2 + w * (r + e)); }
-      x.stroke();
-    });
+    const n = peaks[t].length, R = rings[t], r = (R[0] + R[3]) / 2; x.globalAlpha = .24; x.lineWidth = Math.max(.8, r * 2 * Math.PI / n * .3); x.beginPath();
+    peaks[t].forEach((v, j) => { const b = ang((j + .5) / n), q = Math.cos(b), w = Math.sin(b), e = Math.max(.6, v * pitch * 1.8); x.moveTo(W / 2 + q * (r - e), W / 2 + w * (r - e)); x.lineTo(W / 2 + q * (r + e), W / 2 + w * (r + e)); });
+    x.stroke(); x.lineWidth = 1;
+    R.forEach((q, i) => { x.globalAlpha = S.heads[i].on ? .38 : .14; x.beginPath(); x.arc(W / 2, W / 2, q, 0, 7); x.stroke(); });
     x.globalAlpha = 1;
   });
   draw();
@@ -935,22 +933,20 @@ function paintTape() { // l'onde de la bande, gravée dans chacun de ses quatre 
 function draw() {
   if (!W) return;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineCap = 'round';
-  glow += ((playing ? loud : 0) - glow) * .18; if (glow > .01) { g.globalAlpha = Math.min(.9, glow); g.drawImage(halo.c, 0, 0, W, W); }
+  glow += ((playing ? loud : 0) - glow) * .18; if (glow > .01) { g.globalAlpha = Math.min(.7, glow); g.drawImage(halo.c, 0, 0, W, W); }
   const arc = (r, u, v) => { g.beginPath(); g.arc(W / 2, W / 2, r, ang(u), ang(v)); };
   discs.forEach(({ c }, t) => {
     const gain = t ? Math.sin(S.mix * Math.PI / 2) : Math.cos(S.mix * Math.PI / 2), R = rings[t];
     g.globalAlpha = .4 + .6 * gain; g.drawImage(c, 0, 0, W, W);
-    if (wpos[t] >= 0) { const [x, y] = at(R[3] - pitch / 2, wpos[t]), [X, Y] = at(R[0] + pitch / 2, wpos[t]); g.strokeStyle = '#fff'; for (const [w, a] of [[9, .25], [2.5, 1]]) { g.globalAlpha = a; g.lineWidth = w * K; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); } }
+    if (wpos[t] >= 0) { const [x, y] = at(R[3] - pitch / 2, wpos[t]), [X, Y] = at(R[0] + pitch / 2, wpos[t]); g.strokeStyle = '#fff'; { g.globalAlpha = 1; g.lineWidth = 2 * K; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); } }
     S.heads.forEach((h, i) => {
       const r = R[i], u = pos[i][t], [x, y] = at(r, u), hand = held(i, t), a = (h.on ? .35 + .65 * gain : .3); g.strokeStyle = g.fillStyle = COL[i];
-      if (hand) { g.globalAlpha = .3; g.lineWidth = pitch * .9; arc(r, 0, 1); g.stroke(); }
-      else if (i === S.sel) { g.globalAlpha = .55 * a; g.lineWidth = 1.2 * K; for (const q of [-.46, .46]) { arc(r + q * pitch, 0, 1); g.stroke(); } }
-      if (h.on && playing && !S.freeze && !hand) { const L = Math.min(.09, .05 * h.speed + .02); for (const [k, al] of [[1, .22], [.55, .3], [.25, .4]]) { g.globalAlpha = a * al; g.lineWidth = 4.5 * K; if (h.rev) arc(r, u, u + L * k); else arc(r, u - L * k, u); g.stroke(); } } // la traînée
+      if (hand) { g.globalAlpha = .28; g.lineWidth = pitch * .8; arc(r, 0, 1); g.stroke(); }
+      else if (i === S.sel) { g.globalAlpha = .6 * a; g.lineWidth = 1.2 * K; arc(r, 0, 1); g.stroke(); }
+      if (h.on && playing && !S.freeze && !hand) { const L = Math.min(.09, .05 * h.speed + .02); for (const [k, al] of [[1, .25], [.5, .4]]) { g.globalAlpha = a * al; g.lineWidth = 3 * K; if (h.rev) arc(r, u, u + L * k); else arc(r, u - L * k, u); g.stroke(); } } // la traînée
       const dot = q => { g.beginPath(); g.arc(x, y, q * K, 0, 7); };
-      if (!h.on) { g.globalAlpha = .55; g.lineWidth = 1.5 * K; dot(4); g.stroke(); return; }
-      for (const [q, al] of [[13, .12], [10.5, .2]]) { g.globalAlpha = a * al; dot(hand ? q * 1.4 : q); g.fill(); }
-      g.globalAlpha = 1; g.fillStyle = '#000'; dot(hand ? 10.5 : 8.2); g.fill(); g.globalAlpha = a; g.fillStyle = COL[i]; dot(hand ? 9 : 6.8); g.fill();
-      g.globalAlpha = a * .9; g.fillStyle = '#fff'; dot(2.2); g.fill();
+      if (!h.on) { g.globalAlpha = .4; g.lineWidth = 1.2 * K; dot(3); g.stroke(); return; }
+      g.globalAlpha = 1; g.fillStyle = '#000'; dot(hand ? 10.5 : 8); g.fill(); g.globalAlpha = a; g.fillStyle = COL[i]; dot(hand ? 8.5 : 5.8); g.fill();
     });
   });
   g.globalAlpha = 1;
@@ -1002,18 +998,18 @@ const PAS = [ // t : titre, p : texte, q : ce qu'on éclaire, v : ce qui doi
   { t: 'Fais tourner les cercles', p: 'Chaque cercle est une tête posée sur une bande : A dehors, B dedans. Attrape un cercle, pousse-le ou retiens-le : le son suit ton doigt.', q: '.loop', geste: 'tourne', fait: 'tourne', ok: 'Voilà, tu scratches.' },
   { t: 'Passe d\'une bande à l\'autre', p: 'À gauche tu entends A, à droite B. Au milieu, les deux.', q: '.ab', geste: 'glisse', fait: 'mix', ok: 'C\'est ça.' },
   { t: 'Attrape un son', p: 'Maintiens Rafale, fais du bruit, relâche : ton son remplace la bande et tourne aussitôt. Le bouton d\'à côté choisit la source : le micro, ou ce qui sort de l\'appli. Raté ? Annuler, tout en haut.', q: '.act', d: '#burst', geste: 'tiens', fait: 'rafale', ok: 'Ton son tourne.' },
-  { t: 'Règle chaque tête', p: 'Quatre têtes, quatre couleurs. Choisis-en une, puis change sa vitesse ou sa hauteur, mets-la à l\'envers, ou coupe-la.', q: '#sT' },
-  { t: 'Mets tes sons', p: 'Choisis la bande A ou B, puis enregistre, importe un fichier ou prends un son fourni. Début et Durée découpent la boucle.', q: '#sB' },
-  { t: 'Ajoute des effets', p: 'Sous le disque, Boucler les gestes retient tes mouvements : bouge un curseur, relâche, et il continue tout seul.', q: '#sE' },
-  { t: 'Use la bande', p: 'Graver imprime les effets dans la bande, un peu plus à chaque tour. Bande neuve te rend le son de départ.', q: '#sU' },
-  { t: 'Garde le résultat', p: 'Capture jusqu\'à deux minutes, puis enregistre le fichier WAV. C\'est tout ! Pour revoir cette notice : le « ? », dans le coin du disque.', q: '#sC' }];
+  { t: 'Règle chaque tête', p: 'Quatre têtes, quatre couleurs. Choisis-en une, puis change sa vitesse ou sa hauteur, mets-la à l\'envers, ou coupe-la.', q: '.side', o: 'sT' },
+  { t: 'Mets tes sons', p: 'Choisis la bande A ou B, puis enregistre, importe un fichier ou prends un son fourni. Début et Durée découpent la boucle.', q: '.side', o: 'sB' },
+  { t: 'Ajoute des effets', p: 'Boucler les gestes retient tes mouvements : bouge un curseur, relâche, et il continue tout seul.', q: '.side', o: 'sE' },
+  { t: 'Use la bande', p: 'Graver imprime les effets dans la bande, un peu plus à chaque tour. Bande neuve te rend le son de départ.', q: '.side', o: 'sU' },
+  { t: 'Garde le résultat', p: 'Capture jusqu\'à deux minutes, puis enregistre le fichier WAV. C\'est tout ! Pour revoir cette notice : le « ? », dans le coin du disque.', q: '.side', o: 'sC' }];
 if (IOS && !navigator.standalone) PAS[0].p += ' Pour l\'avoir en plein écran et sans réseau : bouton Partager de Safari, puis « Sur l\'écran d\'accueil ». Fais-le avant d\'enregistrer tes sons, ils ne suivent pas.';
 const doux = () => !matchMedia('(prefers-reduced-motion:reduce)').matches;
 let pas = -1, boite = null;
 function notice(n) {
   const s = PAS[n], fini = pas >= 0 && !s; pas = s ? n : -1; document.body.classList.toggle('visite', !!s); for (const k of ['trou', 'fiche']) $(k).hidden = !s; $('doigt').hidden = !(s && s.geste);
   if (!s) { boite = null; did = () => {}; try { localStorage.setItem('wakameNotice', '1'); } catch (e) {} if (fini) { scrollTo({ top: 0, behavior: doux() ? 'smooth' : 'auto' }); $('help').focus({ preventScroll: true }); } return; }
-  $('ft').textContent = s.t; $('fp').textContent = s.p; $('fn').textContent = n ? n + ' sur ' + (PAS.length - 1) : ''; $('fok').textContent = ''; $('fok').hidden = !s.fait; $('fiche').classList.toggle('fait', !s.fait); $('fiche').scrollTop = 0;
+  if (s.o) onglet(s.o); $('ft').textContent = s.t; $('fp').textContent = s.p; $('fn').textContent = n ? n + ' sur ' + (PAS.length - 1) : ''; $('fok').textContent = ''; $('fok').hidden = !s.fait; $('fiche').classList.toggle('fait', !s.fait); $('fiche').scrollTop = 0;
   $('fret').hidden = !n; $('fno').hidden = n === PAS.length - 1; $('fsui').textContent = !n ? 'C\'est parti' : n === PAS.length - 1 ? 'Jouer' : 'Suivant';
   did = k => { if (k !== s.fait || $('fok').textContent) return; $('fok').textContent = s.ok; $('fiche').classList.add('fait'); $('doigt').hidden = true; };
   if (s.fait === 'play' && playing) did('play');
