@@ -1,0 +1,97 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+-- iOS 18.5 --
+    iPad Pro 11-inch (M4) (15AEE760-FBC0-4640-95D2-C1270520F699) (Shutdown) 
+    iPad Pro 13-inch (M4) (6EC56D3C-F026-40AB-93B1-E259E90D3775) (Shutdown) 
+    iPad mini (A17 Pro) (D2CC6715-16C5-436A-B623-3249AC634BC9) (Shutdown) 
+    iPad (A16) (23C1A850-D361-426F-A680-1F87DF4E082F) (Shutdown) 
+    iPad Air 13-inch (M3) (57333A24-B218-434A-9F77-163828C0F673) (Shutdown) 
+    iPad Air 11-inch (M3) (E3C61ECB-9775-47AE-B398-891F384E6D8C) (Shutdown) 
+    iPad Air 11-inch (M2) (D28999C0-50C5-4296-A23A-01D677EC2F93) (Shutdown) 
+    iPad Air 13-inch (M2) (A06B4173-A558-4472-8BD1-D7EFDB1B8E6E) (Shutdown) 
+    iPad (10th generation) (4C16E39F-BE6E-4A98-AD9A-84977CCC5180) (Shutdown) 
+-- iOS 18.6 --
+    iPad Pro 11-inch (M4) (B99F206F-3961-402A-9681-E8C6E9B30989) (Shutdown) 
+    iPad Pro 13-inch (M4) (0D2A5BFA-68A7-4F62-9BEE-2F68608CC11E) (Shutdown) 
+    iPad (A16) (29F09D52-204F-48FB-A639-084AD36E26BB) (Shutdown) 
+    iPad Air 13-inch (M3) (C6E1DA63-21B1-4562-B327-7F4C15FA30AF) (Shutdown) 
+    iPad Air 11-inch (M3) (2E47E067-F1C3-4BCA-B6A5-B36131656CBA) (Shutdown) 
+    iPad Air 11-inch (M2) (BAB9212F-B943-4706-9794-B6924B933BE4) (Shutdown) 
+    iPad Air 13-inch (M2) (AB4A5848-C7C8-4FD1-9E69-B97B3F4F78C8) (Shutdown) 
+    iPad mini (A17 Pro) (EB6CAA70-1131-4335-98AE-01E506CEF2D1) (Shutdown) 
+    iPad (10th generation) (2C85E47F-6551-49C7-85C0-821F1E74B3D1) (Shutdown) 
+-- iOS 26.0 --
+    iPad Pro 13-inch (M5) (E17E6A86-6414-4188-91FD-9EC3F5C86227) (Shutdown) 
+    iPad Pro 11-inch (M5) (78164A6F-18EB-4E44-AD60-EF63C4C4F764) (Shutdown) 
+    iPad Pro 11-inch (M4) (5BB664B9-39AA-4466-82D6-EA42E2E1BFCD) (Shutdown) 
+    iPad Pro 13-inch (M4) (C28857D4-EA74-49C9-8833-4E3444668AB4) (Shutdown) 
+    iPad (A16) (BCCD1C13-8E2E-4761-9D63-12E9C2459338) (Shutdown) 
+    iPad Air 13-inch (M3) (005387F3-D4B4-432D-A0B9-9CD237A1D9C2) (Shutdown) 
+    iPad Air 11-inch (M3) (8D5CA854-7E9A-4B03-8EE5-C668A9C584A5) (Shutdown) 
+    iPad Air 11-inch (M2) (48F2777A-49BA-4893-84D7-D4E8E1738B9B) (Shutdown) 
+    iPad Air 13-inch (M2) (B5A0C08F-F9A6-4501-ACC3-96450069731C) (Shutdown) 
+    iPad mini (A17 Pro) (67B55AF6-44DA-47E1-BE35-BC0C71C74607) (Shutdown) 
+    iPad (10th generation) (4A040F31-2F56-4E54-AFB8-198AACA5DA34) (Shutdown) 
+-- iOS 26.1 --
+    iPad Pro 13-inch (M5) (81160BA6-7FC5-44CF-83E4-B393E9A1614E) (Shutdown) 
+    iPad Pro 11-inch (M5) (E883BD84-FB4E-4A1A-A302-9C42E9642E78) (Shutdown) 
+    iPad Pro 11-inch (M4) (97DB55EE-F299-4E9C-8707-121F551E8315) (Shutdown) 
+    iPad Pro 13-inch (M4) (B0E6E7A1-25EE-471F-B6DC-7F673A59E253) (Shutdown) 
+    iPad (A16) (95DB23F4-2058-4024-B282-D2212313C7DB) (Shutdown) 
+    iPad Air 13-inch (M3) (56EB9E28-E08D-4606-88FB-A25915BF169E) (Shutdown) 
+    iPad Air 11-inch (M3) (4CE2E9CF-A1D8-4F9F-950E-336625E81D25) (Shutdown) 
+    iPad Air 11-inch (M2) (39489829-3E3E-4355-AAC3-2D47EF27D4DF) (Shutdown) 
+    iPad Air 13-inch (M2) (E2F10B2E-8B82-482F-B76F-35CF062BB6B4) (Shutdown) 
+    iPad mini (A17 Pro) (C70D9878-D602-4EB4-A3CC-2C1DBF2A23EE) (Shutdown) 
+    iPad (10th generation) (F9E0A05A-E2F6-419E-8546-AC10AE8EE29C) (Shutdown) 
+-- iOS 26.2 --
+    iPad Pro 13-inch (M5) (D65A33FC-0A0B-45B1-AB98-DDF1BD8AA495) (Shutdown) 
+    iPad Pro 11-inch (M5) (67A8E969-C27E-4394-9858-7D3757EB5E8C) (Shutdown) 
+    iPad Pro 11-inch (M4) (59A1C5F2-362C-4DB6-A7F3-FAE0AC725325) (Shutdown) 
+    iPad Pro 13-inch (M4) (ACDC0C34-EF2F-4C62-B4C6-CB3C10A3433A) (Shutdown) 
+    iPad (A16) (4C0C6407-9904-422E-BFAB-A20139697704) (Shutdown) 
+    iPad Air 13-inch (M3) (42D7E935-3840-4B62-B448-F28424D407BF) (Shutdown) 
+    iPad Air 11-inch (M3) (1C5B4F5D-57D2-4177-BBB6-6CFAAB8B9408) (Shutdown) 
+    iPad Air 11-inch (M2) (EE713468-7623-4702-BCB7-5F450786DCC5) (Shutdown) 
+    iPad Air 13-inch (M2) (54927F58-C033-43D9-B729-C51A55BD4AE9) (Shutdown) 
+    iPad mini (A17 Pro) (D9737D6D-D935-49FF-B021-A9AB89B59DFC) (Shutdown) 
+    iPad (10th generation) (27F000DF-1BD8-443E-9AA6-35614959EEFC) (Shutdown) 
+-- tvOS 18.5 --
+-- tvOS 26.1 --
+-- tvOS 26.2 --
+-- watchOS 11.5 --
+-- watchOS 26.1 --
+-- watchOS 26.2 --
+-- visionOS 2.3 --
+-- visionOS 2.4 --
+-- visionOS 2.5 --
+-- visionOS 26.1 --
+-- visionOS 26.2 --
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=60):
+Simulator device failed to open http://localhost:8123/.
+Operation timed out
+Underlying error (domain=NSPOSIXErrorDomain, code=60):
+	The operation couldn’t be completed. Operation timed out
+	Operation timed out
+appareil iPad (10th generation) com.apple.CoreSimulator.SimRuntime.iOS-26-2
+micro CompletedProcess(args=['xcrun', 'simctl', 'privacy', '27F000DF-1BD8-443E-9AA6-35614959EEFC', 'grant', 'microphone', 'com.apple.mobilesafari'], returncode=0, stdout='', stderr='')
+essai 0 Message: Could not create a session: The session timed out while connecting to a
+essai 1 Message: Can not connect to the Service /usr/bin/safaridriver
+
+parti au coup 2
+-- navigateur : ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Safari/605.1.15', 'MacIntel', 5, 820, 1094, True, 'playback', True, True, True]
+-- notice : [True, "Deux bandes tournent en boucle, quatre têtes les lisent en même temps. On fait le tour ensemble, une minute, sur le vrai écran. Pour l'avoir en plein écran et sans réseau : bouton Partager de Safari, puis « Sur l'écran d'accueil ». Fais-le avant d'enregistrer tes sons, ils ne suivent pas."]
+visé 60,500 reçu []
+-- calage : (0, 0, [])
+-- visite : ([['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074], ['Le mange-bande', 365, 368, 846, 1074]], False)
+-- lecture : ['éteint', False, '[[0,0],[0.25,0.25],[0.5,0.5],[0.75,0.75]]']
+-- ça avance : [[0,0],[0.25,0.25],[0.5,0.5],[0.75,0.75]]
+-- cercle au doigt : (('0', '0.15902840074075852', [[410, 102, 'touch', 'cv']]), '')
+-- capture : [False, True, None, None]
+-- partage possible : True
+-- mesure : Moteur à fond : 5,4 fois le temps réel. Large. Son éteint, 48000 Hz, navigateur 26.2, 0 Mo.
+-- micro : (['Enregistrer', 'Moteur à fond : 5,4 fois le temps réel. Large. Son éteint, 48000 Hz, navigateur 26.2, 0 Mo.', 'playback'], ['Sur la bande A : Cloches', 'playback', 'éteint'])
+-- rafale : ['Sur la bande A : Cloches', 'Moteur à fond : 5,4 fois le temps réel. Large. Son éteint, 48000 Hz, navigateur 26.2, 0 Mo.', 'éteint']
+-- fautes : []
+-- hors ligne : ([True, 'activated', ['wakame-41acec186e1e']], ['Wakame', 'éteint', 'Sur la bande A : Cloches', False])
