@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Wakame</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Wakame, looper à bande pour l'ambient.
+  Copyright (C) 2026 Zout. Logiciel libre sous licence GNU GPL v3 ou ultérieure :
+  https://www.gnu.org/licenses/gpl-3.0.html — fourni SANS AUCUNE GARANTIE.
+-->
+<style>
+:root{color-scheme:dark;--bg:#000;--fond:#141418;--haut:#26262d;--ink:#fff;--dim:#a9a9b4;--acc:#ff3b3b;--ta:#ff3b3b;--tb:#b450ff;--c:var(--acc)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{display:grid;gap:10px;max-width:1120px;margin:auto;padding:0 16px 32px}
+section{padding:0}
+h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;color:#fff}
+h2{font-size:18px;margin:0;font-weight:700}
+button,.file{font:500 15px/1.2 system-ui,sans-serif;color:var(--ink);background:var(--fond);border:0;border-radius:22px;min-height:44px;padding:10px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button[aria-pressed=true],button[aria-selected=true]{color:var(--c);background:var(--haut)}
+button,.file{transition:transform .12s,color .2s,background .2s}button:active,.file:active{transform:scale(.95)}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top{justify-content:space-between;margin-bottom:12px}
+p{margin:10px 0 0;color:var(--dim);font-size:14px}
+[hidden]{display:none!important}
+button,input,.file{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} /* sinon un appui long sur le disque sort la loupe de l'iPad */
+.sl{display:grid;grid-template-columns:1fr auto;align-items:end;font-size:15px}
+.sl output{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
+.sl input{grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4em),1fr));gap:8px 18px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:pan-y;cursor:pointer;--c:var(--acc);--a:0%;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,rgb(255 255 255/.14) var(--a),var(--c) var(--a) var(--p),rgb(255 255 255/.14) var(--p))}
+input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,rgb(255 255 255/.14) var(--a),var(--c) var(--a) var(--p),rgb(255 255 255/.14) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8.5px;border-radius:50%;background:var(--c);border:0}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--c);border:0}
+input[type=range]:disabled{opacity:.35}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:44px}header{grid-column:1/-1}.deck{position:sticky;top:12px}.side{margin-top:22px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="wakame.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wakame">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="description" content="Wakame, le mange-bande : looper à bande libre pour l'ambient.">
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('hors-ligne.js').catch(() => {}));</script>
+</head>
+<body>
+<style>
+#intro{position:fixed;inset:0;z-index:9;background:#000;display:grid;place-items:center;pointer-events:none;transition:opacity .45s,transform .45s}
+#intro svg{width:min(62vw,300px);overflow:visible}
+#intro path,#intro circle{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+#intro .a{stroke:#ff3b3b;filter:drop-shadow(0 0 3px #ff3b3b)}#intro .b{stroke:#a81dff;filter:drop-shadow(0 0 3px #a81dff)}#intro .n{stroke:#ffe6f2;stroke-width:1.1}#intro .a.r{fill:#000}
+#intro.go path,#intro.go circle{animation:trait .55s ease-out forwards}#intro.go .r{animation:trait .3s .45s ease-out forwards}#intro.go .f{animation:trait .5s .65s ease-out forwards}
+#intro.out{opacity:0;transform:scale(1.15)}
+@keyframes trait{from{opacity:1}to{opacity:1;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+</style>
+<div id="intro" aria-hidden="true"><svg viewBox="22 27 66 55"><g transform="translate(54 54) scale(.9) translate(-53.5 -53.5)"><path pathLength="1" class="a" stroke-width="4.6" d="M25.0 35.5C25.6 38.1 27.2 46.0 28.6 51.0C30.0 56.0 31.8 62.1 33.2 65.5C34.6 68.9 35.7 71.2 37.0 71.5C38.3 71.8 39.7 70.0 41.0 67.5C42.3 65.0 43.4 59.5 44.6 56.5C45.8 53.5 46.9 50.1 48.0 49.5C49.1 48.9 50.2 50.8 51.4 53.0C52.6 55.2 54.0 60.3 55.4 63.0C56.8 65.7 58.8 68.0 59.5 69.0"/><path pathLength="1" class="n " d="M25.0 35.5C25.6 38.1 27.2 46.0 28.6 51.0C30.0 56.0 31.8 62.1 33.2 65.5C34.6 68.9 35.7 71.2 37.0 71.5C38.3 71.8 39.7 70.0 41.0 67.5C42.3 65.0 43.4 59.5 44.6 56.5C45.8 53.5 46.9 50.1 48.0 49.5C49.1 48.9 50.2 50.8 51.4 53.0C52.6 55.2 54.0 60.3 55.4 63.0C56.8 65.7 58.8 68.0 59.5 69.0"/><path pathLength="1" class="b f" stroke-width="4.6" d="M63.6 68.0C63.8 67.7 64.3 67.0 64.7 66.5C65.1 66.0 65.6 65.5 66.0 65.0C66.4 64.6 66.9 64.1 67.2 63.6C67.5 63.0 67.7 62.5 67.8 61.8C67.8 61.2 67.7 60.5 67.5 59.7C67.3 59.0 66.9 58.1 66.6 57.3C66.3 56.6 65.8 55.7 65.7 55.0C65.6 54.2 65.8 53.6 66.1 53.1C66.4 52.5 66.9 52.1 67.6 51.7C68.2 51.3 69.1 51.1 69.9 50.8C70.8 50.5 71.8 50.3 72.7 50.0C73.5 49.8 74.4 49.5 75.0 49.2C75.6 48.8 76.2 48.4 76.5 47.8C76.8 47.3 76.9 46.7 76.8 46.0C76.8 45.3 76.5 44.5 76.2 43.6C75.9 42.8 75.4 41.9 75.1 41.1C74.8 40.2 74.4 39.4 74.2 38.6C74.0 37.8 73.9 37.1 74.1 36.5C74.2 35.9 74.6 35.4 75.1 34.9C75.6 34.5 76.4 34.2 77.1 33.9C77.9 33.6 78.9 33.4 79.8 33.2C80.7 32.9 82.0 32.6 82.4 32.4"/><path pathLength="1" class="n f" d="M63.6 68.0C63.8 67.7 64.3 67.0 64.7 66.5C65.1 66.0 65.6 65.5 66.0 65.0C66.4 64.6 66.9 64.1 67.2 63.6C67.5 63.0 67.7 62.5 67.8 61.8C67.8 61.2 67.7 60.5 67.5 59.7C67.3 59.0 66.9 58.1 66.6 57.3C66.3 56.6 65.8 55.7 65.7 55.0C65.6 54.2 65.8 53.6 66.1 53.1C66.4 52.5 66.9 52.1 67.6 51.7C68.2 51.3 69.1 51.1 69.9 50.8C70.8 50.5 71.8 50.3 72.7 50.0C73.5 49.8 74.4 49.5 75.0 49.2C75.6 48.8 76.2 48.4 76.5 47.8C76.8 47.3 76.9 46.7 76.8 46.0C76.8 45.3 76.5 44.5 76.2 43.6C75.9 42.8 75.4 41.9 75.1 41.1C74.8 40.2 74.4 39.4 74.2 38.6C74.0 37.8 73.9 37.1 74.1 36.5C74.2 35.9 74.6 35.4 75.1 34.9C75.6 34.5 76.4 34.2 77.1 33.9C77.9 33.6 78.9 33.4 79.8 33.2C80.7 32.9 82.0 32.6 82.4 32.4"/><path pathLength="1" class="b f" stroke-width="3.6" d="M61.0 67.0C61.0 66.8 61.1 66.1 61.1 65.6C61.2 65.1 61.4 64.7 61.5 64.2C61.7 63.7 61.8 63.3 61.9 62.8C62.1 62.3 62.2 61.9 62.2 61.4C62.2 60.9 62.2 60.5 62.0 60.0C61.9 59.6 61.7 59.2 61.4 58.7C61.1 58.3 60.6 57.8 60.3 57.4C59.9 56.9 59.4 56.5 59.0 56.0C58.7 55.6 58.3 55.1 58.1 54.7C57.9 54.2 57.7 53.7 57.7 53.2C57.6 52.8 57.6 52.2 57.8 51.7C57.9 51.3 58.2 50.8 58.5 50.4C58.8 49.9 59.3 49.5 59.7 49.0C60.1 48.6 60.6 48.2 61.1 47.8C61.5 47.4 62.0 47.1 62.4 46.7C62.8 46.3 63.2 45.9 63.5 45.5C63.8 45.1 64.0 44.7 64.1 44.3C64.3 43.8 64.3 43.4 64.3 42.9C64.2 42.4 64.1 41.9 63.9 41.4C63.7 40.9 63.4 40.4 63.1 39.9C62.9 39.3 62.5 38.8 62.3 38.2C62.0 37.7 61.6 36.9 61.4 36.7"/><path pathLength="1" class="n f" d="M61.0 67.0C61.0 66.8 61.1 66.1 61.1 65.6C61.2 65.1 61.4 64.7 61.5 64.2C61.7 63.7 61.8 63.3 61.9 62.8C62.1 62.3 62.2 61.9 62.2 61.4C62.2 60.9 62.2 60.5 62.0 60.0C61.9 59.6 61.7 59.2 61.4 58.7C61.1 58.3 60.6 57.8 60.3 57.4C59.9 56.9 59.4 56.5 59.0 56.0C58.7 55.6 58.3 55.1 58.1 54.7C57.9 54.2 57.7 53.7 57.7 53.2C57.6 52.8 57.6 52.2 57.8 51.7C57.9 51.3 58.2 50.8 58.5 50.4C58.8 49.9 59.3 49.5 59.7 49.0C60.1 48.6 60.6 48.2 61.1 47.8C61.5 47.4 62.0 47.1 62.4 46.7C62.8 46.3 63.2 45.9 63.5 45.5C63.8 45.1 64.0 44.7 64.1 44.3C64.3 43.8 64.3 43.4 64.3 42.9C64.2 42.4 64.1 41.9 63.9 41.4C63.7 40.9 63.4 40.4 63.1 39.9C62.9 39.3 62.5 38.8 62.3 38.2C62.0 37.7 61.6 36.9 61.4 36.7"/><circle pathLength="1" class="a r" stroke-width="3.1" cx="61.8" cy="69.6" r="5.7"/><circle pathLength="1" class="n r" cx="61.8" cy="69.6" r="5.7"/></g></svg></div>
+<main>
+
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:14px}
+header{flex-wrap:wrap}header .row{flex-wrap:nowrap}header button{padding:10px 13px}
+h1{display:flex;align-items:center;gap:5px;font-size:23px}.logo{width:38px;height:32px;flex:none}
+header button{background:none;color:var(--dim)}
+</style>
+<header>
+  <h1><svg class="logo" viewBox="22 27 66 55" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(54 54) scale(.9) translate(-53.5 -53.5)"><path d="M25.0 35.5C25.6 38.1 27.2 46.0 28.6 51.0C30.0 56.0 31.8 62.1 33.2 65.5C34.6 68.9 35.7 71.2 37.0 71.5C38.3 71.8 39.7 70.0 41.0 67.5C42.3 65.0 43.4 59.5 44.6 56.5C45.8 53.5 46.9 50.1 48.0 49.5C49.1 48.9 50.2 50.8 51.4 53.0C52.6 55.2 54.0 60.3 55.4 63.0C56.8 65.7 58.8 68.0 59.5 69.0" stroke="#FF3B3B" stroke-width="5"/><path d="M63.6 68.0C63.8 67.7 64.3 67.0 64.7 66.5C65.1 66.0 65.6 65.5 66.0 65.0C66.4 64.6 66.9 64.1 67.2 63.6C67.5 63.0 67.7 62.5 67.8 61.8C67.8 61.2 67.7 60.5 67.5 59.7C67.3 59.0 66.9 58.1 66.6 57.3C66.3 56.6 65.8 55.7 65.7 55.0C65.6 54.2 65.8 53.6 66.1 53.1C66.4 52.5 66.9 52.1 67.6 51.7C68.2 51.3 69.1 51.1 69.9 50.8C70.8 50.5 71.8 50.3 72.7 50.0C73.5 49.8 74.4 49.5 75.0 49.2C75.6 48.8 76.2 48.4 76.5 47.8C76.8 47.3 76.9 46.7 76.8 46.0C76.8 45.3 76.5 44.5 76.2 43.6C75.9 42.8 75.4 41.9 75.1 41.1C74.8 40.2 74.4 39.4 74.2 38.6C74.0 37.8 73.9 37.1 74.1 36.5C74.2 35.9 74.6 35.4 75.1 34.9C75.6 34.5 76.4 34.2 77.1 33.9C77.9 33.6 78.9 33.4 79.8 33.2C80.7 32.9 82.0 32.6 82.4 32.4" stroke="#A81DFF" stroke-width="5"/><path d="M61.0 67.0C61.0 66.8 61.1 66.1 61.1 65.6C61.2 65.1 61.4 64.7 61.5 64.2C61.7 63.7 61.8 63.3 61.9 62.8C62.1 62.3 62.2 61.9 62.2 61.4C62.2 60.9 62.2 60.5 62.0 60.0C61.9 59.6 61.7 59.2 61.4 58.7C61.1 58.3 60.6 57.8 60.3 57.4C59.9 56.9 59.4 56.5 59.0 56.0C58.7 55.6 58.3 55.1 58.1 54.7C57.9 54.2 57.7 53.7 57.7 53.2C57.6 52.8 57.6 52.2 57.8 51.7C57.9 51.3 58.2 50.8 58.5 50.4C58.8 49.9 59.3 49.5 59.7 49.0C60.1 48.6 60.6 48.2 61.1 47.8C61.5 47.4 62.0 47.1 62.4 46.7C62.8 46.3 63.2 45.9 63.5 45.5C63.8 45.1 64.0 44.7 64.1 44.3C64.3 43.8 64.3 43.4 64.3 42.9C64.2 42.4 64.1 41.9 63.9 41.4C63.7 40.9 63.4 40.4 63.1 39.9C62.9 39.3 62.5 38.8 62.3 38.2C62.0 37.7 61.6 36.9 61.4 36.7" stroke="#A81DFF" stroke-width="4"/><circle cx="61.8" cy="69.6" r="5.7" fill="#000" stroke="#FF3B3B" stroke-width="3.6"/></g></svg>Wakame</h1>
+  <div class="row"><button id="undo" disabled>Annuler</button><button id="dice">Hasard</button></div>
+</header>
+
+<style>
+.deck{margin-inline:-6px}
+.loop{position:relative;width:100%;max-width:520px;margin:auto;aspect-ratio:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:50%}
+.mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.mid button{pointer-events:auto}
+#help{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border-radius:50%;font-weight:600;font-size:17px;color:var(--dim);background:none}
+#play{width:23%;aspect-ratio:1;border-radius:50%;color:#fff;padding:0;background:none}
+#play svg{width:46%;height:46%;fill:currentColor}
+.ab{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;max-width:480px;margin:4px auto 0;padding:0 6px;font-weight:600;font-size:16px}
+.ab input{--p:0%;--c:#e4e4ea}.ab span:first-child,#tA{color:var(--ta);--c:var(--ta)}.ab span:last-child,#tB{color:var(--tb);--c:var(--tb)}
+.act{display:flex;flex-wrap:wrap;gap:8px;max-width:480px;margin:6px auto 4px;padding:0 6px}
+#burst{flex:1 1 150px;min-height:56px;border-radius:28px;font-size:17px;font-weight:700;--c:var(--ta);color:var(--ta);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#burst[aria-pressed=true]{background:var(--ta);color:#000}
+#bsrc,#freeze{flex:0 1 auto;min-width:76px;min-height:56px;border-radius:28px}
+.sl.lp span::after{content:" en boucle";color:var(--c,var(--acc));font-size:13px}
+#say{max-width:480px;margin:4px auto 0;padding:0 6px;min-height:21px;text-align:center;transition:opacity .6s}
+</style>
+<section class="deck" aria-label="Bandes">
+  <div class="loop">
+    <canvas id="cv" role="img" aria-label="Un vinyle à huit cercles : les quatre têtes sur la bande A dehors, sur la bande B dedans"></canvas>
+    <div class="mid">
+      <button id="play" aria-label="Lecture"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ico" d="M7 4.5v15l12.5-7.5z"/></svg></button>
+    </div>
+    <button id="help" aria-label="Notice">?</button>
+  </div>
+  <div class="ab"><span>A</span><input type="range" id="mix" min="0" max="1" step=".01" aria-label="Fondu entre la bande A et la bande B"><span>B</span></div>
+  <div class="act"><button id="burst" aria-description="Maintenir pour enregistrer. Avec un lecteur d'écran, utilise plutôt Enregistrer.">Rafale</button><button id="bsrc" aria-label="Source de la rafale"></button><button id="freeze" aria-pressed="false">Figer</button></div>
+  <p id="say" role="status">Appuie au centre pour lancer.</p>
+</section>
+
+<div class="side">
+<style>
+#onglets{display:flex;flex-wrap:wrap;justify-content:space-between;max-width:480px;margin:0 auto 14px}
+#onglets button{background:none;color:var(--dim);font-size:15px;padding:10px 4px;border-radius:12px;position:relative}
+#onglets button[aria-selected=true]{color:#fff}#onglets button[aria-selected=true]::after{content:"";position:absolute;left:4px;right:4px;bottom:5px;height:2px;border-radius:1px;background:var(--acc)}
+.side .row button,.side .file{padding-inline:12px}
+.side section{max-width:480px;margin:auto;min-height:15em}
+#heads{display:grid;grid-template-columns:repeat(auto-fit,minmax(4em,1fr));gap:6px;margin-bottom:12px}
+#heads span{letter-spacing:-.03em}#heads button{padding:6px 1px;min-height:56px;flex-direction:column;gap:3px;border-radius:18px;font-size:13px;color:var(--dim)}
+#heads b{font-size:17px;line-height:1;color:var(--c)}#heads button[aria-selected=true]{color:#fff}
+#heads .off:not([aria-selected=true]){opacity:.6}
+</style>
+<div id="onglets" role="tablist" aria-label="Réglages"><button role="tab" data-p="sT">Têtes</button><button role="tab" data-p="sB">Bande</button><button role="tab" data-p="sE">Effets</button><button role="tab" data-p="sU">Usure</button><button role="tab" data-p="sC">Capture</button></div>
+<section id="sT" role="tabpanel" aria-label="Têtes de lecture">
+  <div id="heads" role="tablist"></div>
+  <div id="hp">
+    <div class="row" style="margin-bottom:12px"><button id="hon">Active</button><button id="hrev">À l'envers</button><button id="snap" aria-pressed="true">Vitesses justes</button></div>
+    <div class="grid" id="hs"></div>
+  </div>
+</section>
+
+<section id="sB" role="tabpanel" hidden aria-label="Son des bandes">
+  <div class="row"><span class="row" role="tablist" aria-label="Quelle bande"><button id="tA" role="tab" aria-label="Bande A">A</button><button id="tB" role="tab" aria-label="Bande B">B</button></span><button id="mic">Enregistrer</button><label class="file" for="file">Importer</label><input type="file" id="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.opus,.flac" style="position:absolute;opacity:0;width:1px;height:1px"></div>
+  <div class="row" id="lib" style="margin-top:8px"></div>
+  <p id="tname"></p>
+  <div class="grid" id="ts" style="margin-top:10px"></div>
+</section>
+
+<section id="sE" role="tabpanel" hidden aria-label="Effets">
+  <div class="grid" id="fx"></div>
+  <div class="row" style="margin-top:12px"><button id="gest" aria-pressed="false">Boucler les gestes</button><button id="gclr" hidden>Effacer les gestes</button><button id="zero">Tout à zéro</button></div>
+</section>
+
+<section id="sU" role="tabpanel" hidden aria-label="Usure">
+  <div class="row"><button id="gA" style="--c:var(--ta)">Graver A</button><button id="gB" style="--c:var(--tb)">Graver B</button></div>
+  <p style="margin:10px 0">À chaque tour, les effets s'impriment dans la bande.</p>
+  <div id="us"></div>
+  <p id="turns" style="margin:0 0 10px"></p>
+  <div class="row"><button id="fresh">Bande neuve</button><button id="keepw">Garder l'usure</button></div>
+</section>
+
+<section id="sC" role="tabpanel" hidden aria-label="Capture">
+  <div class="row"><button id="cap">Capturer la sortie</button></div>
+  <div id="take" style="margin-top:12px" hidden>
+    <audio id="au" controls style="width:100%"></audio>
+    <div class="row" style="margin-top:8px"><button id="save">Enregistrer le WAV</button><button id="back">Remettre sur la bande</button></div>
+  </div>
+  <p>Deux minutes max.</p>
+  <p>Wakame est un logiciel libre, GPL-3.0.</p>
+</section>
+</div>
+</main>
+
+<style>
+#trou{position:fixed;left:0;top:0;z-index:7;pointer-events:none;border-radius:30px;box-shadow:0 0 0 300vmax rgb(0 0 0/.82)}
+#doigt{position:fixed;left:0;top:0;width:0;height:0;z-index:8;pointer-events:none}
+#doigt i{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:rgb(255 255 255/.35)}
+#doigt.tape i{animation:tape 1.5s ease-in-out infinite}#doigt.tiens i{animation:tiens 2.8s ease-in-out infinite}#doigt.glisse i{animation:glisse 2.6s ease-in-out infinite}
+#doigt.tourne b{position:absolute;left:0;top:0;width:0;height:0;animation:tourne 3s ease-in-out infinite}#doigt.tourne i{top:calc(-19px - var(--r))}
+@keyframes tape{0%,100%{transform:scale(1.25);opacity:.5}45%,60%{transform:scale(.8);opacity:1}}
+@keyframes tiens{0%,100%{transform:scale(1.35);opacity:0}18%,72%{transform:scale(.85);opacity:1}}
+@keyframes glisse{0%,100%{transform:translateX(calc(var(--r)*-1))}50%{transform:translateX(var(--r))}}
+@keyframes tourne{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}}
+#fiche{position:fixed;z-index:8;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;max-height:62vh;margin:auto;overflow:auto;background:#17171c;border-radius:26px;padding:16px 18px}
+#fiche h2{font-size:20px;line-height:1.2;outline:none}#fiche p{color:#e2e2e8;font-size:15px;margin:8px 0 0}#fiche .n{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+#fiche #fok{color:#2bff95;font-weight:700;min-height:22px;margin-top:4px}#fiche .row{justify-content:flex-end;margin-top:6px}#fiche .row button{background:none}#fno{margin-right:auto;padding-inline:4px;color:var(--dim)}
+#fiche #fsui{background:var(--haut)}#fiche.fait .row #fsui{background:var(--acc);color:#000;font-weight:700}
+.visite main{padding-bottom:66vh}
+.visite .deck{position:static}
+#fiche .row{position:sticky;bottom:-16px;background:#17171c;padding:6px 0 16px;margin-bottom:-16px}
+@media(max-height:500px) and (min-width:560px){#fiche{left:auto;right:12px;width:42vw;max-height:calc(100vh - 24px)}.visite main{margin-right:calc(42vw + 14px);grid-template-columns:minmax(0,1fr)}.visite .loop{max-width:calc(100vh - 28px)}} /* téléphone couché : la fiche à droite, la page à gauche */
+</style>
+<div id="trou" hidden></div><div id="doigt" aria-hidden="true" hidden><b><i></i></b></div>
+<div id="fiche" role="dialog" aria-labelledby="ft" aria-describedby="fp" hidden>
+  <span class="n" id="fn"></span><h2 id="ft" tabindex="-1"></h2><p id="fp"></p><p id="fok" role="status"></p>
+  <div class="row"><button id="fno">Passer</button><button id="fret">Retour</button><button id="fsui">Suivant</button></div>
+</div>
+
+<script>
+/* ---------- Moteur audio : tourne dans l'AudioWorklet, ou en ScriptProcessor en secours ---------- */
+function makeEngine(sr, post) {
+  const TAU = Math.PI * 2;
+  let P = null, playing = false, tick = 0;
+  let wowA = 0, wowB = 0, capLeft = 0, recLeft = 0, recOut = false, noInp = 0, still = false, posN = 0, lv = 0;
+  // Ce qui bouge à chaque échantillon est recopié en local le temps d'un bloc : bien plus rapide
+  const st = { gate: 0, frozen: 0, duck: 1, calm: 1, xa: 1, xb: 0, vol: 0.8, wob: 1, shP: 0, shHp: 0, revM: 0, cL: 0, cR: 0 };
+  const V = new Float64Array(4); // sorties de read (0, 1) et de voice (2, 3)
+  const stats = { pre: 0 }; // crête avant le limiteur, pour les tests
+  const tapes = [0, 1].map(id => ({ id, pk: null, pkNew: false, l: null, r: null, len: 0, ratio: 1, next: null, g: 0, w: 0, acc: 0, k: 0, mk: 1, e: 0, ex: 0, e0: 0, pass: 0, a: 0, b: 0, wn: 0, of: 0, dof: 0, nb: 100, bin: 0, top: 0, hn: 0, h: [0, 0],
+    ap: [0, 1].map(c => [23, 37, 53, 79].map(m => ({ b: new Float32Array(Math.round((m + c * 1.7) * sr / 1000)), w: 0 }))), f: [0, 1, 2, 3].map(() => ({ a: 0, b: 0 })) }));
+  const heads = [0, 1, 2, 3].map(i => ({
+    pos: [0, 0], hold: [false, false], rem: [0, 0], v: [0, 0], hb: [0, 0], gl: 0.9, gr2: 0.9, tl: 0.9, tr: 0.9, pr: 1, lvl: 0, sp: 1, pm: 0, g: i * 0.23,
+    gr: [0, 1].map(k => ({ t: k * 0.5, o: 0 }))
+  }));
+  const s = { space: 0, shine: 0, grain: 0, filt: 0, wow: 0 };
+
+  // Fenêtre en cloche, calculée une fois
+  const HN = new Float32Array(2049); for (let i = 0; i <= 2048; i++) HN[i] = 0.5 - 0.5 * Math.cos(TAU * i / 2048);
+  const hann = f => HN[(f * 2048 + 0.5) | 0];
+
+  // Lecture interpolée (Hermite 4 points) dans une boucle, les deux voies d'un coup, dans V[0] et V[1]
+  function read(l, r, n, p) {
+    while (p >= n) p -= n; while (p < 0) p += n;
+    let i = p | 0; if (i >= n) i = 0;
+    const f = p - i, f2 = f * f, f3 = f2 * f, h = i ? i - 1 : n - 1, j = i + 1 < n ? i + 1 : 0, k = j + 1 < n ? j + 1 : 0;
+    const a = -0.5 * f3 + f2 - 0.5 * f, b = 1.5 * f3 - 2.5 * f2 + 1, c = -1.5 * f3 + 2 * f2 + 0.5 * f, d = 0.5 * f3 - 0.5 * f2;
+    V[0] = l[h] * a + l[i] * b + l[j] * c + l[k] * d; V[1] = r[h] * a + r[i] * b + r[j] * c + r[k] * d;
+  }
+
+  // Réverbe : 8 lignes à retard rebouclées (matrice de Householder)
+  const ms = [47.3, 58.1, 66.7, 73.9, 84.3, 97.1, 109.7, 126.1];
+  // Tout est rangé dans des tableaux typés à plat : c'est le calcul le plus lourd, et un petit téléphone le sent passer
+  const zD = Float64Array.from(ms, m => m * sr / 1000), zN = Int32Array.from(zD, d => Math.ceil(d) + 64), zO = new Int32Array(8), zW = new Int32Array(8), zLp = new Float64Array(8), zPh = Float64Array.from(ms, (m, i) => i * 0.8), zM = Float64Array.from(zPh, x => 14 * Math.sin(x)), zS = new Float64Array(8);
+  for (let k = 1; k < 8; k++) zO[k] = zO[k - 1] + zN[k - 1];
+  const zB = new Float32Array(zO[7] + zN[7]);
+  const aps = [5.1, 7.7, 11.3, 16.9, 5.7, 8.3, 12.1, 18.1].map(m => ({ b: new Float32Array(Math.round(m * sr / 1000)), w: 0 }));
+  function ap(a, x) { const y = a.b[a.w], v = x + y * 0.62; a.b[a.w] = v; if (++a.w >= a.b.length) a.w = 0; return y - v * 0.62; }
+  const dly = new Float64Array(8), fb = new Float64Array(8);
+
+  // Octave au-dessus, deux grains croisés
+  const shN = Math.round(sr * 0.13), sh = new Float32Array(shN * 2 + 8); let shW = 0;
+
+  // Filtre à état variable
+  const flt = [0, 1, 2, 3].map(() => ({ a: 0, b: 0 }));
+  function svf(z, x, g, hp) {
+    const k = 1.25, v1 = (z.a + g * (x - z.b)) / (1 + g * (g + k)), v2 = z.b + g * v1;
+    z.a = 2 * v1 - z.a; z.b = 2 * v2 - z.b;
+    return hp ? x - k * v1 - v2 : v2;
+  }
+  let cN = 0;
+
+  const CH = 4096;
+  const cap = { l: new Float32Array(CH), r: new Float32Array(CH), n: 0 }, rec = { l: new Float32Array(CH), r: new Float32Array(CH), n: 0 };
+  function flushCap() { const l = cap.l.slice(0, cap.n), r = cap.r.slice(0, cap.n); post({ k: 'cap', l, r }, [l.buffer, r.buffer]); cap.n = 0; }
+  function endCap() { capLeft = 0; flushCap(); post({ k: 'capEnd' }); }
+  function flushRec() { const l = rec.l.slice(0, rec.n), r = recOut ? rec.r.slice(0, rec.n) : null; post({ k: 'rec', l, r }, r ? [l.buffer, r.buffer] : [l.buffer]); rec.n = 0; }
+  function endRec() { recLeft = 0; flushRec(); post({ k: 'recEnd' }); }
+  function keep(l, r) { rec.l[rec.n] = l; rec.r[rec.n++] = r; if (!--recLeft) endRec(); else if (rec.n === CH) flushRec(); }
+
+  // Gravure : à chaque tour, la bande est relue, passée dans les effets et réécrite sur elle-même
+  function etch(T, c) {
+    const n = T.len, i = T.w, sR = T.ratio * sr;
+    if (--T.wn < 0) { T.wn = 31; T.a += 22.4 / sR; if (T.a > 1) T.a -= 1; T.b += 163.2 / sR; if (T.b > 1) T.b -= 1; T.dof = (s.wow * s.wow * sR * 0.008 * (Math.sin(TAU * T.a) + 0.12 * Math.sin(TAU * T.b)) - T.of) / 32; }
+    const off = T.of += T.dof, so = s.shine * 0.3, sn = 1 / Math.sqrt(1 + so * so);
+    const tick = ++T.hn >= c.hold; if (tick) T.hn = 0;
+    let pk = 0, y0 = T.l[i], y1 = T.r[i];
+    if (Math.abs(off) > 0.001) { read(T.l, T.r, n, i + off); y0 = V[0]; y1 = V[1]; }
+    if (so > 0.002) { const j = 2 * i % n; y0 = (y0 + so * T.l[j]) * sn; y1 = (y1 + so * T.r[j]) * sn; }
+    for (let ch = 0; ch < 2; ch++) {
+      const b = ch ? T.r : T.l, x = b[i], A = T.ap[ch]; let y = ch ? y1 : y0, d = ap(A[3], ap(A[2], ap(A[1], ap(A[0], y))));
+      y += (d - y) * s.space * 0.8;
+      if (c.cm > 0.002) { if (tick) T.h[ch] = Math.round(Math.tanh(y * c.drv) * c.dn * c.steps) / c.steps; y += (T.h[ch] - y) * c.cm; }
+      y = svf(T.f[ch * 2 + 1], svf(T.f[ch * 2], y, c.fL, 0), c.fH, 1) * T.mk;
+      let v = x + (y - x) * T.k; v = v > 1 ? 1 : v < -1 ? -1 : v; b[i] = v;
+      T.ex += x * x; T.e += v * v; pk = Math.max(pk, Math.abs(v));
+    }
+    T.top = Math.max(T.top, pk);
+    const bin = Math.floor((i + 1) * T.nb / n); if (bin !== T.bin) { T.pk[T.bin] = T.top; T.pkNew = true; T.bin = bin % T.nb; T.top = 0; }
+    if (++T.w >= n) { // fin de tour : on garde le niveau d'origine
+      T.w = 0; T.pass++; if (!T.e0) T.e0 = T.ex;
+      T.mk = Math.min(1.8, Math.max(0.55, Math.sqrt(T.e0 / (T.e + 1e-9)))); T.e = T.ex = 0;
+    }
+  }
+
+  function msg(m) {
+    if (m.k === 'p') {
+      P = m.p;
+      heads.forEach((H, i) => { const c = P.heads[i], a = (c.pan + 1) * Math.PI / 4; H.pr = Math.pow(2, c.pitch / 12); H.tl = Math.cos(a) * 1.25; H.tr = Math.sin(a) * 1.25; });
+    }
+    else if (m.k === 'play') { playing = m.on; if (m.on) { still = false; } }
+    else if (m.k === 'tape') tapes[m.t].next = m;
+    else if (m.k === 'hold') { const H = heads[m.h]; H.hold[m.t] = m.on; H.rem[m.t] = 0; }
+    else if (m.k === 'scrub') { // m.d en tours, positif ou négatif
+      const H = heads[m.h], n = tapes[m.t].len, d = m.d * n;
+      if (playing) H.rem[m.t] += d; else if (n) { const x = (H.pos[m.t] + d) % n; H.pos[m.t] = x < 0 ? x + n : x; }
+    }
+    else if (m.k === 'cap') { if (m.n) { cap.n = 0; capLeft = m.n; } else if (capLeft) endCap(); }
+    else if (m.k === 'rec') { if (m.n) { rec.n = 0; noInp = 0; recLeft = m.n; recOut = !!m.out; } else if (recLeft) endRec(); }
+    else if (m.k === 'dump') { const t = tapes[m.t], l = t.len && !t.next ? t.l.slice() : null, r = l && t.r.slice(); post({ k: 'dump', t: m.t, l, r, sr: t.ratio * sr, pass: t.pass }, l ? [l.buffer, r.buffer] : []); }
+    else if (m.k === 'still') still = true;
+  }
+
+  // Arrêt complet : on vide la réverbe et l'octave pour ne pas les retrouver au retour
+  function empty() {
+    zB.fill(0); zLp.fill(0); for (const a of aps) a.b.fill(0); for (const z of flt) z.a = z.b = 0;
+    sh.fill(0); st.shHp = st.revM = st.cL = st.cR = 0; dly.fill(0);
+  }
+
+  // Lit une tête à la position p, dans V[2] et V[3]
+  function voice(T, H, p, rate, W, GL, frozen) {
+    const n = T.len, nf = 1 - frozen; let va = 0, vb = 0;
+    if (nf > 0.001) {
+      if (H.pm < 0.999) { const w = nf * (1 - H.pm); read(T.l, T.r, n, p); va += V[0] * w; vb += V[1] * w; }
+      if (H.pm > 0.001) for (let k = 0; k < 2; k++) {
+        let f = H.g + k * 0.5; if (f >= 1) f -= 1;
+        const w = nf * H.pm * hann(f); read(T.l, T.r, n, p + (f - 0.5) * W * T.ratio); va += V[0] * w; vb += V[1] * w;
+      }
+    }
+    if (frozen > 0.001) for (let k = 0; k < 2; k++) {
+      const z = H.gr[k], w = frozen * Math.sin(Math.PI * z.t); read(T.l, T.r, n, p + (z.o + (z.t - 0.5) * GL * rate * H.pr) * T.ratio); va += V[0] * w; vb += V[1] * w;
+    }
+    V[2] = va; V[3] = vb;
+  }
+
+  function render(inp, L, R) {
+    const N = L.length;
+    if (!P) { L.fill(0); R.fill(0); return; }
+    let { gate, frozen, duck, calm, xa, xb, vol, wob, shP, shHp, revM, cL, cR } = st, pre = stats.pre;
+    const q = 1 - Math.exp(-1 / (sr * 0.02)), qs = 1 - Math.exp(-1 / (sr * 0.09)), kb = Math.min(1, N / (sr * 0.05));
+    for (const k in s) s[k] += (P[k] - s[k]) * kb;
+    const ax = Math.cos(P.mix * Math.PI / 2), bx = Math.sin(P.mix * Math.PI / 2);
+    const lim = sr * 0.45;
+    const fL = Math.tan(Math.PI * Math.min(lim, s.filt < 0 ? 18000 * Math.pow(110 / 18000, -s.filt) : 18000) / sr);
+    const fH = Math.tan(Math.PI * (s.filt > 0 ? 22 * Math.pow(5000 / 22, s.filt) : 22) / sr);
+    const t60 = 1.5 + 13 * s.space * s.space; for (let k = 0; k < 8; k++) fb[k] = Math.pow(10, -3 * zD[k] / sr / t60);
+    const wet = Math.sin(s.space * Math.PI / 2) * 1.5 * Math.sqrt(1 - fb[3] * fb[3]) , dry = 1 - 0.55 * s.space;
+    const steps = Math.pow(2, 13 - 9 * s.grain), hold = 1 + s.grain * s.grain * 11, drv = 1 + 5 * s.grain, dn = 1 / Math.tanh(drv * 0.7) * 0.7, cm = Math.min(1, s.grain * 2);
+    const ec = { fL, fH, steps, hold, drv, dn, cm };
+    const W = sr * 0.11, GL = sr * 0.32, c1 = 1 / (sr * 0.03), c2 = 4 * c1, qh = 1 - Math.exp(-1 / (sr * 0.008)), oct = s.shine > 0.0005 ? 1 : 0;
+    // Les ondulations lentes sont calculées une fois par bloc, puis suivies en ligne droite
+    wowA += 0.55 * N / sr; wowA -= Math.floor(wowA); wowB += 6.3 * N / sr; wowB -= Math.floor(wowB);
+    const dwob = (1 + s.wow * s.wow * (0.035 * Math.sin(TAU * wowA) + 0.007 * Math.sin(TAU * wowB)) - wob) / N;
+    for (let k = 0; k < 8; k++) { zPh[k] += (0.11 + k * 0.037) * TAU * N / sr; if (zPh[k] > TAU) zPh[k] -= TAU; zS[k] = (14 * Math.sin(zPh[k]) - zM[k]) / N; }
+
+    for (let i = 0; i < N; i++) {
+      if (recLeft && !recOut) { if (inp) { noInp = 0; keep(inp[i], 0); } else if (++noInp > sr * 0.5) endRec(); } // micro disparu : on garde ce qu'on a
+      gate += ((playing ? 1 : 0) - gate) * q;
+      frozen += ((P.freeze ? 1 : 0) - frozen) * qs;
+      duck += ((recLeft && !recOut ? 0 : 1) - duck) * q; calm += ((still ? 0 : 1) - calm) * q;
+      xa += (ax - xa) * q; xb += (bx - xb) * q; vol += (P.vol - vol) * q;
+      wob += dwob;
+      for (let ti = 0; ti < 2; ti++) {
+        const t = tapes[ti];
+        if (t.next) {
+          t.g -= 60 / sr;
+          if (t.g <= 0) {
+            const old = t.len, m = t.next; t.g = 0; t.l = m.l; t.r = m.r; t.len = m.l.length; t.ratio = m.sr / sr; t.next = null; t.nb = m.nb; t.pk = new Float32Array(m.nb); t.pkNew = false; t.w = t.acc = t.k = t.e = t.ex = t.e0 = t.pass = t.bin = t.top = 0; t.mk = 1;
+            heads.forEach((h, j) => { h.pos[ti] = (old ? h.pos[ti] / old : j * 0.25) * t.len; h.rem[ti] = h.v[ti] = 0; });
+          }
+        } else if (t.len) {
+          if (t.g < 1) t.g = Math.min(1, t.g + 60 / sr);
+          t.k += ((playing && P.grave[ti] ? P.wear : 0) - t.k) * q;
+          if (t.k > 0.0005) { t.acc += t.ratio; while (t.acc >= 1) { t.acc -= 1; etch(t, ec); } }
+        }
+      }
+      let l = 0, r = 0;
+      if (gate > 0.0002) for (let h = 0; h < 4; h++) {
+        const H = heads[h], C = P.heads[h];
+        H.lvl += ((C.on ? C.level * C.level : 0) - H.lvl) * q;
+        H.sp += ((C.rev ? -1 : 1) * C.speed - H.sp) * qs;
+        H.pm += ((C.pitch ? 1 : 0) - H.pm) * q;
+        const rate = H.sp * wob, live = rate * (1 - frozen) * gate;
+        H.g += (rate * H.pr - rate) / W; H.g -= Math.floor(H.g);
+        H.gl += (H.tl - H.gl) * q; H.gr2 += (H.tr - H.gr2) * q;
+        for (let k = 0; k < 2; k++) { const z = H.gr[k]; z.t += 1 / GL; if (z.t >= 1) { z.t -= 1; z.o = (Math.random() - 0.5) * sr * 0.09; } }
+        const quiet = H.lvl < 0.0002;
+        let hl = 0, hr = 0;
+        for (let t = 0; t < 2; t++) {
+          const T = tapes[t]; if (!T.len) continue;
+          const n = T.len; let d = live * T.ratio;
+          // Cercle tenu : la tête suit la main avec un peu d'inertie, comme un vrai plateau, et le son monte ou descend avec elle
+          if (H.hold[t] || H.hb[t] > 0.0005) {
+            H.hb[t] += ((H.hold[t] ? 1 : 0) - H.hb[t]) * qh; let w = H.rem[t] * c1; w = w > 16 ? 16 : w < -16 ? -16 : w;
+            H.v[t] += (w - H.v[t]) * c2; H.rem[t] -= H.v[t] * (H.hold[t] ? 1 : 0); d += (H.v[t] - d) * H.hb[t];
+          }
+          let p = H.pos[t] + d; if (p >= n) p -= n; else if (p < 0) p += n; H.pos[t] = p;
+          const g = (t ? xb : xa) * T.g; if (g < 0.0004 || quiet) continue;
+          voice(T, H, p, rate, W, GL, frozen); hl += V[2] * g; hr += V[3] * g;
+        }
+        l += hl * H.lvl * H.gl; r += hr * H.lvl * H.gr2;
+      }
+      l *= 0.6 * gate; r *= 0.6 * gate;
+
+      // Grain : saturation, puis réduction de définition
+      if (cm > 0.002) {
+        if (++cN >= hold) { cN = 0; cL = Math.round(Math.tanh(l * drv) * dn * steps) / steps; cR = Math.round(Math.tanh(r * drv) * dn * steps) / steps; }
+        l += (cL - l) * cm; r += (cR - r) * cm;
+      }
+      l = svf(flt[1], svf(flt[0], l, fL, 0), fH, 1); r = svf(flt[3], svf(flt[2], r, fL, 0), fH, 1);
+
+      // Éclat : octave haute envoyée dans l'espace
+      sh[shW] = (l + r) * 0.5 + 0.3 * Math.tanh(revM);
+      shP += 1 / shN; if (shP >= 1) shP -= 1;
+      let up = 0;
+      if (oct) for (let k = 0; k < 2; k++) {
+        let f = shP + k * 0.5; if (f >= 1) f -= 1;
+        let o = shW - (1 - f) * shN - 2; if (o < 0) o += sh.length;
+        const j = o | 0, fr = o - j, e = sh[j + 1 < sh.length ? j + 1 : 0];
+        up += (sh[j] + (e - sh[j]) * fr) * hann(f);
+      }
+      if (++shW >= sh.length) shW = 0;
+      shHp += (up - shHp) * 0.03; up = (up - shHp) * s.shine * 0.9;
+
+      // Espace
+      let il = l + up, ir = r + up;
+      for (let k = 0; k < 4; k++) { il = ap(aps[k], il); ir = ap(aps[k + 4], ir); }
+      let sum = 0;
+      for (let k = 0; k < 8; k++) {
+        const zn = zN[k], b = zO[k]; let o = zW[k] - zD[k] - (zM[k] += zS[k]); if (o < 0) o += zn;
+        const j = o | 0, a = zB[b + (j < zn ? j : 0)], e = zB[b + (j + 1 < zn ? j + 1 : j + 1 - zn)], y = zLp[k] += (a + (e - a) * (o - j) - zLp[k]) * 0.62;
+        sum += dly[k] = y * fb[k];
+      }
+      sum *= 0.25;
+      let wl = 0, wr = 0;
+      for (let k = 0; k < 8; k++) {
+        zB[zO[k] + zW[k]] = (k & 1 ? ir : il) * 0.5 + dly[k] - sum + 1e-20; if (++zW[k] >= zN[k]) zW[k] = 0;
+        const sg = k & 2 ? -1 : 1; if (k & 1) wr += dly[k] * sg; else wl += dly[k] * sg;
+      }
+      wl *= wet; wr *= wet; revM = (wl + wr) * 0.5;
+      const out = vol * duck * calm * 1.3; l = (l * dry + wl) * out; r = (r * dry + wr) * out;
+      const top = Math.max(Math.abs(l), Math.abs(r)); if (top > pre) pre = top; if (top > lv) lv = top;
+      // Limiteur doux
+      l = Math.abs(l) < 0.6 ? l : Math.sign(l) * (0.6 + 0.38 * Math.tanh((Math.abs(l) - 0.6) / 0.38));
+      r = Math.abs(r) < 0.6 ? r : Math.sign(r) * (0.6 + 0.38 * Math.tanh((Math.abs(r) - 0.6) / 0.38));
+      L[i] = l; R[i] = r;
+      if (recLeft && recOut) keep(l, r);
+      if (capLeft) { cap.l[cap.n] = l; cap.r[cap.n++] = r; if (!--capLeft) endCap(); else if (cap.n === CH) flushCap(); }
+    }
+    Object.assign(st, { gate, frozen, duck, calm, xa, xb, vol, wob, shP, shHp, revM, cL, cR }); stats.pre = pre;
+    if (still && calm < 0.001) { still = false; st.calm = 1; empty(); post({ k: 'still' }); }
+    tick += N;
+    if (tick > sr / 30) { // une seule nouvelle à la fois pour l'écran, l'onde usée environ deux fois par seconde
+      tick = 0; posN = (posN + 1) % 14;
+      const m = { k: 'pos', p: heads.map(h => h.pos.map((x, t) => tapes[t].len ? x / tapes[t].len : 0)), w: tapes.map(t => t.k > 0.0005 && t.len ? t.w / t.len : -1), n: tapes.map(t => t.pass) };
+      m.lv = lv; lv = 0;
+      if (!posN) for (const t of tapes) if (t.pkNew) { t.pkNew = false; (m.pk = m.pk || [null, null])[t.id] = t.pk.slice(); }
+      post(m);
+    }
+  }
+  return { msg, render, stats };
+}
+</script>
+
+<script>
+{
+const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+let sayT; const say = t => { const e = $('say'); e.textContent = t; e.style.opacity = 1; clearTimeout(sayT); sayT = setTimeout(() => { e.style.opacity = 0; }, 12000); }; // le message s'efface, l'écran reste calme
+let did = () => {}; // la notice écoute ici ce que la personne vient de faire
+const COL = ['#ffe53b', '#00eaff', '#ff8fe0', '#2bff95'], TUBE = ['#ff3b3b', '#a81dff'], CORE = ['#ffdcdc', '#ecd6ff'];
+const RATIOS = [1 / 4, 1 / 3, 3 / 8, 1 / 2, 2 / 3, 3 / 4, 1, 5 / 4, 4 / 3, 3 / 2, 2];
+const nf = (x, d) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ---------- État ---------- */
+const START = {
+  mix: .3, freeze: false, vol: .8, space: .55, shine: .25, grain: .08, filt: 0, wow: .35, snap: true, sel: 0, tape: 0, grave: [false, false], wear: .5, gest: {}, bsrc: 'mic',
+  heads: [
+    { on: true, rev: false, speed: 1, pitch: 0, level: .8, pan: -.25 },
+    { on: true, rev: false, speed: .5, pitch: 0, level: .85, pan: .35 },
+    { on: true, rev: true, speed: .75, pitch: 0, level: .6, pan: -.6 },
+    { on: false, rev: false, speed: 1.5, pitch: 12, level: .45, pan: .6 }],
+  tapes: [{ id: 'cloches', start: 0, dur: 6 }, { id: 'souffle', start: 1, dur: 9 }]
+};
+const copy = o => JSON.parse(JSON.stringify(o));
+// Les gestes ne changent jamais une fois pris : on partage la référence au lieu de recopier des milliers de points
+const snapS = o => { const { gest, ...x } = o; return Object.assign(copy(x), { gest: Object.assign({}, gest) }); };
+let S = copy(START), healthy = true; // healthy : tout s'est bien relu au démarrage, on peut faire le ménage
+try {
+  const o = JSON.parse(localStorage.getItem('wakame1') || 'null');
+  if (o && o.heads && o.heads.length === 4 && o.tapes && o.tapes.length === 2) S = Object.assign(copy(START), o, { freeze: false, grave: [false, false] });
+} catch (e) { healthy = false; }
+const past = [];
+let lastKey = '', lastT = 0;
+function mark(key) { // garde un point d'annulation, un seul par geste
+  const n = Date.now();
+  if (key !== lastKey || n - lastT > 900) { past.push(snapS(S)); if (past.length > 60) past.shift(); $('undo').disabled = false; }
+  lastKey = key; lastT = n;
+}
+let saveT;
+const sure = [copy(S.tapes[0]), copy(S.tapes[1])]; // dernier son dont la sauvegarde est confirmée, par bande
+function save() { // n'écrit jamais dans l'état un son qui n'est pas encore sur le disque
+  clearTimeout(saveT); if (!started) return;
+  S.tapes.forEach((x, t) => { if (LIB[x.id] || safe.has(x.id)) sure[t] = copy(x); });
+  try { localStorage.setItem('wakame1', JSON.stringify(Object.assign({}, S, { tapes: sure }))); } catch (e) {}
+}
+function sendP() { const p = Object.assign({}, S); delete p.gest; send({ k: 'p', p }); }
+function push() { sendP(); clearTimeout(saveT); saveT = setTimeout(save, 300); }
+
+/* ---------- Sons intégrés, calculés ici ---------- */
+const SR0 = 44100;
+function blank(sec) { return { l: new Float32Array(sec * SR0), r: new Float32Array(sec * SR0), sr: SR0 }; }
+function tone(b, at, f, amp, dec, parts, pan, att) {
+  const i0 = Math.floor(at * SR0);
+  parts.forEach(([m, a, d]) => {
+    const w = 2 * Math.PI * f * m / SR0, k = Math.exp(-1 / (dec * d * SR0)), q = 2 * Math.cos(w); let e = a * amp, s0 = -Math.sin(w), s1 = 0; // sinus par récurrence : bien plus rapide que Math.sin
+    for (let i = i0; i < b.l.length && e > 1e-5; i++) {
+      const n = i - i0, x = s1 * e * Math.min(1, n / (att * SR0)), s2 = q * s1 - s0; s0 = s1; s1 = s2; e *= k;
+      b.l[i] += x * (1 - pan); b.r[i] += x * pan;
+    }
+  });
+}
+function norm(b) { let m = 0; for (const c of [b.l, b.r]) for (const x of c) m = Math.max(m, Math.abs(x)); for (const c of [b.l, b.r]) for (let i = 0; i < c.length; i++) c[i] *= .7 / (m || 1); return b; }
+const LIB = {
+  cloches: ['Cloches', () => { const b = blank(12), n = [293.7, 440, 370, 587.3, 493.9, 293.7, 659.3, 440, 370]; n.forEach((f, i) => tone(b, i * 1.27 + (i % 3) * .09, f, .5, 1.5, [[1, 1, 1], [2.76, .35, .5], [5.4, .16, .25], [.5, .3, 1.3]], .3 + .4 * (i % 2), .003)); return norm(b); }],
+  souffle: ['Souffle', () => { const b = blank(12); [[146.8, 0, .5], [220, .6, .4], [293.7, 1.4, .35], [370, 2.6, .22], [440, 4, .16]].forEach(([f, ph, a], k) => { for (const [c, dt] of [[b.l, 1.0016], [b.r, .9985]]) { const w = 2 * Math.PI * f * dt / SR0, cw = Math.cos(w), sw = Math.sin(w); let x = 1, y = 0; for (let i = 0; i < c.length; i += 64) { const e = .5 + .5 * Math.sin((i + 32) / SR0 * (.55 + k * .13) + ph), ce = .3 * Math.cos(e), se = .3 * Math.sin(e), g = a * e; for (let j = i, z = Math.min(c.length, i + 64); j < z; j++) { c[j] += g * (y + 2 * y * x * ce + (1 - 2 * y * y) * se + .12 * (3 * y - 4 * y * y * y)); const X = x * cw - y * sw; y = y * cw + x * sw; x = X; } } } }); let z = 0, e = 0; for (let i = 0; i < b.l.length; i++) { z += ((Math.random() * 2 - 1) - z) * .04; if (!(i & 63)) e = .25 * (.5 + .5 * Math.sin(i / SR0 * .9)); b.l[i] += z * e; b.r[i] += z * e; } return norm(b); }],
+  corde: ['Corde', () => { const b = blank(12); [146.8, 220, 293.7, 329.6, 440, 370, 293.7, 220].forEach((f, j) => { const n = Math.round(SR0 / f), d = new Float32Array(n).map(() => Math.random() * 2 - 1); let p = 0, i0 = Math.floor(j * 1.41 * SR0), pan = .35 + .3 * (j % 2); for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) d[i] = (d[i] + d[(i + 1) % n]) / 2; for (let i = i0; i < Math.min(b.l.length, i0 + 5 * SR0); i++) { const x = d[p]; d[p] = .4985 * (x + d[(p + 1) % n]); p = (p + 1) % n; b.l[i] += x * (1 - pan); b.r[i] += x * pan; } }); return norm(b); }],
+  chapiteau: ['Orgue', () => { const b = blank(12); [[293.7, 0], [370, .55], [440, 1.1], [370, 1.65], [246.9, 2.2], [293.7, 2.75], [370, 3.3], [293.7, 3.85], [196, 4.4], [246.9, 4.95], [293.7, 5.5], [246.9, 6.05], [220, 6.6], [277.2, 7.15], [329.6, 7.7], [277.2, 8.25], [293.7, 8.8], [440, 9.9]].forEach(([f, t], i) => { const i0 = Math.floor(t * SR0), n = Math.floor(.8 * SR0); for (let k = 0; k < n && i0 + k < b.l.length; k++) { const e = Math.min(1, k / 900, (n - k) / 9000), w = 2 * Math.PI * f * k / SR0 + .18 * Math.sin(2 * Math.PI * 5.8 * k / SR0), x = e * (Math.sin(w) + .5 * Math.sin(2 * w) + .33 * Math.sin(3 * w) + .2 * Math.sin(4 * w)); b.l[i0 + k] += x * (i % 2 ? .4 : .6); b.r[i0 + k] += x * (i % 2 ? .6 : .4); } }); return norm(b); }]
+};
+const made = {};
+const lib = id => made[id] || (made[id] = Object.assign(LIB[id][1](), { name: LIB[id][0] }));
+
+/* ---------- Tes sons, gardés dans ce navigateur ---------- */
+const store = new Promise(ok => { try { const q = indexedDB.open('wakame', 1); q.onupgradeneeded = () => q.result.createObjectStore('son'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); } catch (e) { ok(null); } });
+// Une écriture ne compte qu'une fois la transaction terminée
+const put = async (k, v) => { const d = await store; if (!d) return false; return new Promise(ok => { try { const x = d.transaction('son', 'readwrite'); x.oncomplete = () => ok(true); x.onerror = x.onabort = () => ok(false); x.objectStore('son').put(v, k); } catch (e) { ok(false); } }); };
+// undefined : le son n'existe plus ; null : la lecture a raté, il existe peut-être encore
+const get = async k => { const d = await store; if (!d) return null; return new Promise(ok => { try { const q = d.transaction('son').objectStore('son').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } }); };
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+const mine = {};         // sons à toi chargés en mémoire
+const info = {};         // leur fiche, gardée même quand le son est sorti de la mémoire
+const safe = new Set();  // ceux dont l'écriture est confirmée
+function used() { // ce que l'état, l'annulation et « Bande neuve » peuvent encore demander
+  const u = new Set(); for (const o of [S, ...past]) for (const t of o.tapes) for (let id = t.id, n = 0; id && n < 4; n++) { u.add(id); id = info[id] && info[id].from && info[id].from.id; }
+  return u;
+}
+async function tidy() { // ne garde en mémoire que les deux bandes, et sur le disque que ce qui sert encore
+  const seen = new Set(); // 8 sons à toi au plus dans l'annulation
+  for (let i = past.length - 1; i >= 0; i--) { for (const t of past[i].tapes) if (!LIB[t.id]) seen.add(t.id); if (seen.size > 8) { past.splice(0, i + 1); break; } }
+  $('undo').disabled = !past.length;
+  const u = used(), on = S.tapes.map(t => t.id);
+  for (const id in mine) if (!on.includes(id) && (safe.has(id) || !u.has(id))) delete mine[id];
+  const d = await store; if (!d || !healthy) return;
+  try { const o = d.transaction('son', 'readwrite').objectStore('son'), q = o.getAllKeys(); q.onsuccess = () => { const v = used(); q.result.forEach(k => { if (!v.has(k) && !busy.has(k)) { o.delete(k); safe.delete(k); } }); }; } catch (e) {}
+}
+const busy = new Set(); // écritures en cours
+async function need(id) { // remet un son en mémoire si besoin
+  if (LIB[id] || mine[id]) return true;
+  const v = await get(id); if (!v) return v === undefined ? undefined : false;
+  mine[id] = v; info[id] = { name: v.name, tours: v.tours || 0, from: v.from || null }; safe.add(id); return true;
+}
+async function keepSound(id) { // écrit le son, puis seulement l'état qui en dépend
+  busy.add(id); const ok = await put(id, mine[id]); busy.delete(id);
+  if (ok) { safe.add(id); save(); } else say('Ce son joue, mais il n\'a pas pu être sauvegardé : plus assez de place ? Il disparaîtra en fermant l\'appli.');
+  tidy(); return ok;
+}
+
+/* ---------- Bandes ---------- */
+const peaks = [[], []], tops = [1, 1], NB = [168, 126], MIN = .2;
+const dirty = [false, false], off = [0, 0]; // bande gravée et pas encore gardée ; tours déjà comptés dans sa fiche
+let turns = [0, 0], started = false, serial = 0;
+const newId = () => 'moi' + Date.now() + '-' + serial++;
+const srcOf = t => mine[S.tapes[t].id] || lib(LIB[S.tapes[t].id] ? S.tapes[t].id : 'cloches');
+function cook(t) { // découpe le son et fond la fin dans le début pour une boucle sans clic
+  const T = S.tapes[t], s = srcOf(t), tot = s.l.length / s.sr;
+  T.dur = clamp(T.dur, MIN, Math.min(30, tot)); T.start = clamp(T.start, 0, tot - T.dur);
+  const a = Math.floor(T.start * s.sr), n = Math.min(s.l.length - a, Math.floor(T.dur * s.sr)), x = s.loop && T.dur > tot - .002 ? 0 : Math.floor(Math.min(.12 * s.sr, n / 4)), m = n - x;
+  const [l, r] = [s.l, s.r].map(c => { const o = c.slice(a, a + m); for (let i = 0; i < x; i++) { const g = i / x; o[i] = c[a + i] * Math.sin(g * Math.PI / 2) + c[a + m + i] * Math.cos(g * Math.PI / 2); } return o; });
+  const pk = []; let top = .001;
+  for (let i = 0; i < NB[t]; i++) { let v = 0; for (let j = Math.floor(i * m / NB[t]), e = Math.floor((i + 1) * m / NB[t]); j < e; j += 7) v = Math.max(v, Math.abs(l[j]), Math.abs(r[j])); pk.push(v); top = Math.max(top, v); }
+  tops[t] = top; peaks[t] = pk.map(v => Math.pow(v / top, 1.6));
+  send({ k: 'tape', t, l, r, sr: s.sr, nb: NB[t] }, [l.buffer, r.buffer]); // la mémoire part avec, sans copie
+  turns[t] = off[t] = 0; dirty[t] = S.grave[t]; tell(); paintTape();
+}
+async function setSound(id, name, t) {
+  await melt(t); mark('son' + Date.now());
+  S.tapes[t] = { id, start: 0, dur: mine[id] ? Math.min(30, mine[id].l.length / mine[id].sr) : 6 + 3 * t };
+  cook(t); refresh(); push(); if (name) say(name + ' est sur la bande ' + 'AB'[t] + '.');
+}
+async function own(l, r, sr, name, t) { // un nouveau son à toi, sur la bande t
+  let m = 0; for (const c of l === r ? [l] : [l, r]) for (let i = 0; i < c.length; i++) m = Math.max(m, Math.abs(c[i]));
+  if (m < .002) { say('Le son est vide ou presque muet, je ne l\'ai pas mis sur la bande.'); return; }
+  const g = .75 / m; for (const c of l === r ? [l] : [l, r]) for (let i = 0; i < c.length; i++) c[i] *= g;
+  const id = newId(); mine[id] = { l, r, sr, name }; info[id] = { name, tours: 0, from: null }; busy.add(id);
+  await setSound(id, name, t); await keepSound(id);
+}
+// L'usure vit dans le moteur. La fondre dans un son permet de ne jamais la perdre : avant de changer de son, de garder, ou quand l'appli s'arrête.
+const dumps = [null, null];
+const dump = t => new Promise(ok => { if (!node) return ok(null); dumps[t] = ok; send({ k: 'dump', t }); setTimeout(() => { if (dumps[t] === ok) { dumps[t] = null; ok(null); } }, 1500); });
+async function melt(t) {
+  if (!dirty[t] || !node) return false;
+  const was = JSON.stringify(S.tapes[t]), d = await dump(t);
+  if (!d || !d.l || JSON.stringify(S.tapes[t]) !== was || !(d.pass || S.grave[t] || dirty[t])) return false;
+  const o = S.tapes[t], old = info[o.id], id = newId(), name = srcOf(t).name.replace(/ \+ usure$/, '') + ' + usure', tours = (old ? old.tours : 0) + d.pass - off[t], from = old && old.from ? old.from : copy(o);
+  mine[id] = { l: d.l, r: d.r, sr: d.sr, name, loop: true, tours, from }; info[id] = { name, tours, from }; off[t] = d.pass; dirty[t] = S.grave[t];
+  const now = { id, start: 0, dur: d.l.length / d.sr };
+  for (let i = past.length - 1; i >= 0 && JSON.stringify(past[i].tapes[t]) === was; i--) past[i].tapes[t] = copy(now); // annuler un réglage ne doit pas dégraver la bande
+  S.tapes[t] = now; busy.add(id); keepSound(id); refresh(); tell(); return true;
+}
+
+/* ---------- Audio ---------- */
+const app = window.WakameApp || null; // présent seulement dans l'appli Android
+const IOS = !app && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)); // un iPad se présente comme un Mac
+// iPad : sans ça le mode silencieux coupe tout, et le micro est refusé si on ne l'annonce pas avant
+const session = t => { if (navigator.audioSession) try { navigator.audioSession.type = t; } catch (e) {} };
+if (!app) session('playback');
+let pauses = 0;  // augmente à chaque arrêt demandé par le système : tout ce qui attendait se sait périmé
+let ctx = null, node = null, booting = null, playing = false, local = null;
+function send(m, tr) { if (!node) return; if (local) local.msg(m); else node.port.postMessage(m, tr || []); }
+function boot() {
+  if (booting) return booting;
+  return booting = (async () => {
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+    if (!app) { ctx.resume().catch(() => {}); ctx.onstatechange = () => { if (ctx.state === 'interrupted') window.wakame.pause(); }; } // Safari veut le démarrage pendant l'appui ; un appel ou Siri interrompt
+    const code = makeEngine.toString() + ';registerProcessor("wakame",class extends AudioWorkletProcessor{constructor(){super();this.e=makeEngine(sampleRate,(m,t)=>this.port.postMessage(m,t||[]));this.port.onmessage=v=>this.e.msg(v.data)}process(i,o){const c=o[0];this.e.render(i[0]&&i[0][0],c[0],c[1]||c[0]);return true}})';
+    try {
+      const u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      await ctx.audioWorklet.addModule(u);
+      node = new AudioWorkletNode(ctx, 'wakame', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+      node.port.onmessage = e => heard(e.data);
+    } catch (e) { // secours : même moteur, hors worklet
+      local = makeEngine(ctx.sampleRate, heard);
+      node = ctx.createScriptProcessor(4096, 1, 2);
+      node.onaudioprocess = v => local.render(v.inputBuffer.getChannelData(0), v.outputBuffer.getChannelData(0), v.outputBuffer.getChannelData(1));
+    }
+    node.connect(ctx.destination);
+    push(); cook(0); cook(1);
+  })().catch(e => { booting = null; say('Le son n\'a pas pu démarrer. Ferme et relance l\'appli.'); throw e; });
+}
+let idleT;
+const busyNow = () => playing || recording || capping || stream || asking;
+async function wake() { clearTimeout(idleT); await boot(); if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(ok => setTimeout(ok, 600))]); }
+function rest() { clearTimeout(idleT); idleT = setTimeout(() => { if (ctx && !busyNow()) ctx.suspend(); }, 18000); } // la réverbe a fini de s'éteindre, on libère le processeur
+let wpos = [-1, -1], repaint = 0, loud = 0, glow = 0;
+const toursOf = t => (info[S.tapes[t].id] ? info[S.tapes[t].id].tours : 0) + turns[t] - off[t];
+const worn = () => [0, 1].filter(t => dirty[t]), aged = () => [0, 1].filter(t => dirty[t] || (info[S.tapes[t].id] && info[S.tapes[t].id].from));
+function tell() {
+  const a = aged().map(t => { const n = toursOf(t); return 'Bande ' + 'AB'[t] + ' : ' + n + (n > 1 ? ' tours' : ' tour'); });
+  $('turns').textContent = a.join(', ') || 'Bandes neuves.'; $('fresh').disabled = !a.length; $('keepw').disabled = !worn().length;
+}
+let pos = [0, 1, 2, 3].map(j => [j * .25, j * .25]);
+function heard(m) {
+  if (m.k === 'pos') {
+    pos = m.p.map((a, i) => a.map((u, t) => held(i, t) ? pos[i][t] : u)); // un cercle tenu suit le doigt, pas le moteur
+    wpos = m.w; loud = Math.min(1, m.lv * 1.4); if (m.n[0] !== turns[0] || m.n[1] !== turns[1]) { turns = m.n; tell(); }
+    if (m.pk) { m.pk.forEach((a, t) => { if (a && a.length === peaks[t].length) peaks[t] = Array.from(a, v => Math.pow(Math.min(1.2, v / tops[t]), 1.6)); }); if (!repaint) repaint = requestAnimationFrame(() => { repaint = 0; paintTape(); }); }
+  }
+  else if (m.k === 'dump') { const ok = dumps[m.t]; dumps[m.t] = null; if (ok) ok(m); }
+  else if (m.k === 'still') { if (ctx && !busyNow()) ctx.suspend(); }
+  else if (m.k === 'cap') { // rangé tout de suite en 16 bits : quatre fois moins de mémoire
+    const n = m.l.length, o = new Int16Array(n * 2); for (let i = 0; i < n; i++) { o[i * 2] = clamp(m.l[i], -1, 1) * 32767; o[i * 2 + 1] = clamp(m.r[i], -1, 1) * 32767; }
+    capB.push(o); capN += n; if (capping) $('cap').textContent = 'Arrêter, ' + clock(capN / ctx.sampleRate);
+  }
+  else if (m.k === 'capEnd') endCap();
+  else if (m.k === 'rec') { recs.push(m.l); if (m.r) recR.push(m.r); recN += m.l.length; $(take && take.burst ? 'burst' : 'mic').textContent = (take && take.burst ? '' : 'Arrêter, ') + nf(recN / ctx.sampleRate, 1) + ' s'; }
+  else if (m.k === 'recEnd') endRec();
+}
+const join = a => { const o = new Float32Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+let playN = 0, lock = null;
+async function awake() { // hors Android : l'écran reste allumé tant que ça joue
+  if (!navigator.wakeLock) return;
+  try { if (playing && !lock) { const k = lock = await navigator.wakeLock.request('screen'); k.addEventListener('release', () => { if (lock === k) lock = null; }); } if (!playing && lock) { lock.release(); lock = null; } } catch (e) { lock = null; }
+}
+if (!app) for (const n of ['touchend', 'click']) document.addEventListener(n, () => { if (ctx && ctx.state !== 'running' && (playing || holding || recording)) ctx.resume().catch(() => {}); }, true); // Safari a refusé le son ? le prochain appui le débloque
+if (!app) document.addEventListener('visibilitychange', () => { if (document.hidden) { if (IOS) window.wakame.pause(); else save(); } else if (playing) awake(); }); // l'iPad coupe le son d'une page cachée : autant s'arrêter proprement
+async function play(on) {
+  const me = ++playN, p0 = pauses; if (on) await wake(); else await boot();
+  if (me !== playN || (on && p0 !== pauses)) return;
+  playing = on; send({ k: 'play', on }); if (app) app.playing(on); else awake(); if (!on) rest(); else did('play');
+  $('ico').setAttribute('d', on ? 'M6 5h4.5v14H6zM13.5 5H18v14h-4.5z' : 'M7 4.5v15l12.5-7.5z');
+  $('play').setAttribute('aria-label', on ? 'Pause' : 'Lecture');
+  if (on) { if (/^Appuie/.test($('say').textContent)) say('Fais tourner un cercle au doigt.'); requestAnimationFrame(frame); }
+}
+$('play').onclick = () => play(!playing);
+$('freeze').onclick = () => { S.freeze = !S.freeze; $('freeze').setAttribute('aria-pressed', S.freeze); push(); };
+
+/* ---------- Micro et rafale ---------- */
+let recs = [], recR = [], recN = 0, recording = false, take = null, holding = false, stream = null, micNode = null, asking = null, micT;
+// Un seul micro à la fois. Si l'appli s'arrête pendant la demande, le micro obtenu trop tard est refermé aussitôt.
+function openMic() {
+  clearTimeout(micT); if (stream) return Promise.resolve(true); if (asking) return asking;
+  const p0 = pauses;
+  return asking = (async () => {
+    if (!app) session('play-and-record');
+    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (p0 !== pauses) { s.getTracks().forEach(t => t.stop()); return false; }
+    stream = s; micNode = ctx.createMediaStreamSource(s); micNode.connect(node); if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(ok => setTimeout(ok, 600))]);
+    s.getTracks().forEach(t => { t.onended = () => { if (stream !== s) return; if (recording && !take.out) { send({ k: 'rec', n: 0 }); say('Le micro a été coupé. J\'ai gardé le début.'); } closeMic(); }; });
+    return true;
+  })().finally(() => { asking = null; if (!stream && !app) session('playback'); });
+}
+function closeMic() { clearTimeout(micT); if (stream) { const s = stream; stream = null; s.getTracks().forEach(t => { t.onended = null; t.stop(); }); micNode.disconnect(); if (!app) session('playback'); } if (!playing) rest(); }
+function startRec(out, burst) { recs = []; recR = []; recN = 0; recording = true; take = { t: S.tape, out, burst, hush: false }; clearTimeout(micT); send({ k: 'rec', n: Math.floor(30 * ctx.sampleRate), out }); } // la bande est choisie au départ de la prise
+$('mic').onclick = async () => {
+  if (recording) { send({ k: 'rec', n: 0 }); return; }
+  if (asking || holding) return;
+  const p0 = pauses;
+  try { await wake(); if (p0 !== pauses || !await openMic() || recording) return; }
+  catch (e) {
+    if (p0 !== pauses) return;
+    say(e && e.name === 'NotFoundError' ? 'Aucun micro trouvé sur cet appareil.' : 'Micro refusé. Autorise-le pour Wakame dans les réglages de l\'appareil.');
+    $('say').scrollIntoView({ block: 'center' }); return;
+  }
+  startRec(false, false); $('mic').setAttribute('aria-pressed', 'true'); say('Ça enregistre, 30 secondes max. Appuie encore pour arrêter.');
+};
+async function endRec() {
+  if (!recording) return; const k = take; recording = false; take = null;
+  if (k.burst && !k.hush) micT = setTimeout(closeMic, 20000); else closeMic();
+  $('mic').textContent = 'Enregistrer'; $('mic').setAttribute('aria-pressed', 'false'); $('burst').textContent = 'Rafale'; $('burst').setAttribute('aria-pressed', 'false');
+  const l = join(recs), r = recR.length ? join(recR) : l; recs = []; recR = [];
+  if (l.length < ctx.sampleRate * (MIN + .02)) { say(k.burst ? 'Trop court. Garde le doigt appuyé pendant que ça joue.' : 'Trop court, recommence.'); return; }
+  const done = own(l, r, ctx.sampleRate, k.burst ? 'Rafale' : 'Ta prise', k.t); if (k.burst) did('rafale'); if (k.burst && !playing && !k.hush) play(true); await done;
+}
+async function down() { // maintenir pour prendre, relâcher pour lancer la boucle
+  if (recording || holding || asking) return; holding = true; const p0 = pauses, mic = S.bsrc === 'mic';
+  try { await wake(); } catch (e) { holding = false; return; }
+  if (p0 !== pauses) return;
+  if (mic) {
+    const fresh = !stream; let got;
+    try { got = await openMic(); } catch (e) { holding = false; if (p0 !== pauses) return; S.bsrc = 'out'; refresh(); push(); say('Pas de micro ici. Rafale prend maintenant ce qui sort de l\'appli : maintiens pendant la lecture.'); return; }
+    if (!got) return;
+    if (!holding) { if (fresh) say('Micro prêt. Maintiens Rafale pour enregistrer.'); micT = setTimeout(closeMic, 20000); return; }
+  } else if (!playing) { holding = false; say('Lance la lecture d\'abord, Rafale attrape ce qui sort.'); return; }
+  if (!holding || recording) return;
+  startRec(!mic, true); $('burst').setAttribute('aria-pressed', 'true');
+}
+function up() { if (!holding) return; holding = false; if (recording && take.burst) send({ k: 'rec', n: 0 }); }
+$('burst').addEventListener('pointerdown', e => { $('burst').setPointerCapture(e.pointerId); down(); });
+for (const n of ['pointerup', 'pointercancel', 'blur']) $('burst').addEventListener(n, up);
+$('burst').addEventListener('contextmenu', e => e.preventDefault());
+$('burst').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); down(); } });
+$('burst').addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); up(); } });
+$('bsrc').onclick = () => { if (recording || holding) return; S.bsrc = S.bsrc === 'mic' ? 'out' : 'mic'; if (S.bsrc === 'out') closeMic(); refresh(); push(); };
+const LONG = 6, KEPT = 120; // au-delà de 6 minutes le décodage risque de saturer un petit téléphone ; on garde les 2 premières
+const lasts = f => new Promise(ok => { const a = new Audio(), u = URL.createObjectURL(f), end = v => { URL.revokeObjectURL(u); a.onloadedmetadata = a.onerror = null; ok(v); }; a.preload = 'metadata'; a.onloadedmetadata = () => end(a.duration); a.onerror = () => end(NaN); a.src = u; setTimeout(() => end(NaN), 3000); });
+$('file').onchange = async e => {
+  const f = e.target.files[0], t = S.tape; if (!f) return; e.target.value = '';
+  say('Lecture du fichier…');
+  try {
+    const d = await lasts(f); if (isFinite(d) ? d > LONG * 60 : f.size > 6e7) { say('Ce fichier est trop long : ' + LONG + ' minutes au plus. Coupe-le avant.'); return; }
+    await boot(); rest();
+    const b = await ctx.decodeAudioData(await f.arrayBuffer()), n = Math.min(b.length, b.sampleRate * KEPT);
+    if (n < b.sampleRate * .5) { say('Ce fichier est trop court.'); return; }
+    const l = b.getChannelData(0).slice(0, n), r = b.numberOfChannels > 1 ? b.getChannelData(1).slice(0, n) : l;
+    await own(l, r, b.sampleRate, f.name.replace(/\.[^.]+$/, '').slice(0, 40), t);
+  } catch (x) { say('Ce fichier ne se lit pas ici. Essaie en WAV, MP3 ou OGG.'); }
+};
+
+/* ---------- Capture ---------- */
+let capB = [], capN = 0, capping = false, wavBlob = null, wavRate = 0, url = '';
+$('cap').onclick = async () => { if (capping) return stopCap(); if (!playing) await play(true); if (!playing || capping) return; capB = []; capN = 0; capping = true; send({ k: 'cap', n: Math.floor(120 * ctx.sampleRate) }); $('cap').setAttribute('aria-pressed', 'true'); }; // le moteur s'arrête seul à 2 minutes
+function stopCap() { send({ k: 'cap', n: 0 }); }
+function endCap() {
+  capping = false; $('cap').textContent = 'Capturer la sortie'; $('cap').setAttribute('aria-pressed', 'false'); if (!playing) rest();
+  const n = capN, v = new DataView(new ArrayBuffer(44)), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); wavRate = ctx.sampleRate; if (!n) return;
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, wavRate, true); v.setUint32(28, wavRate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 4, true);
+  wavBlob = new Blob([v, ...capB], { type: 'audio/wav' }); capB = []; if (url) URL.revokeObjectURL(url); $('au').src = url = URL.createObjectURL(wavBlob); $('take').hidden = false;
+}
+$('au').onplay = () => { if (playing) play(false); };
+$('back').onclick = async () => {
+  if (!wavBlob) return; const t = S.tape, sr = wavRate, a = new Int16Array(await wavBlob.slice(44).arrayBuffer()), n = a.length >> 1, l = new Float32Array(n), r = new Float32Array(n);
+  for (let i = 0; i < n; i++) { l[i] = a[i * 2] / 32768; r[i] = a[i * 2 + 1] / 32768; } own(l, r, sr, 'Capture', t);
+};
+const b64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = no; f.readAsDataURL(blob); });
+const wavName = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return 'wakame-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.wav'; };
+$('save').onclick = async () => {
+  const wav = wavBlob; if (!wav) return;
+  if (!app) { // une appli web installée sur iPad ne sait pas télécharger : on passe par la feuille Partager
+    const f = new File([wav], wavName(), { type: 'audio/wav' });
+    if (IOS && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') window.wakame.saved(false); } return; }
+    const a = document.createElement('a'); a.href = url; a.download = f.name; a.click(); return;
+  }
+  $('save').disabled = true; // le WAV part par morceaux vers Android, qui demande où le ranger
+  try {
+    const step = 3 * 256 * 1024; let ok = app.saveBegin();
+    for (let i = 0; ok && i < wav.size; i += step) ok = app.saveChunk(await b64(wav.slice(i, i + step)));
+    if (!ok || !app.saveEnd(wavName())) throw 0;
+  } catch (e) { window.wakame.saved(false); }
+};
+window.wakame = { // appelé par Android, ou par la page elle-même ailleurs
+  async pause() { // l'appli passe derrière, ou une autre prend le son : tout s'arrête pour de vrai
+    pauses++; holding = false; $('au').pause();
+    if (recording) { take.hush = true; send({ k: 'rec', n: 0 }); } if (capping) stopCap(); if (playing) await play(false);
+    closeMic(); save(); if (!node) return;
+    await Promise.all([melt(0), melt(1)]); send({ k: 'still' });
+    setTimeout(() => { if (!busyNow()) ctx.suspend(); }, 700);
+  },
+  infos: () => ({ ram: Object.values(mine).reduce((n, s) => n + s.l.byteLength + (s.r === s.l ? 0 : s.r.byteLength), 0), sons: Object.keys(mine).length, moteur: ctx ? ctx.state : 'éteint', worklet: !!node && !local, tetes: pos.map((a, i) => a.map((u, t) => at(rings[t][i], u))), tours: pos }),
+  saved(ok) { $('save').disabled = false; if (ok !== null) say(ok ? 'WAV enregistré.' : 'Le WAV n\'a pas pu être enregistré.'); }
+};
+
+/* ---------- Usure ---------- */
+['gA', 'gB'].forEach((id, t) => { $(id).onclick = async () => { S.grave[t] = !S.grave[t]; if (S.grave[t]) dirty[t] = true; refresh(); tell(); await boot(); push(); if (S.grave[t] && !playing) play(true); }; });
+$('fresh').onclick = async () => {
+  for (const t of aged()) {
+    await melt(t); const o = info[S.tapes[t].id], to = o && o.from ? copy(o.from) : copy(S.tapes[t]);
+    if (!await need(to.id)) { say('Le son de départ de la bande ' + 'AB'[t] + ' n\'existe plus.'); continue; }
+    mark('neuve' + t); lastKey = ''; S.tapes[t] = to; cook(t);
+  }
+  refresh(); tell(); push(); tidy();
+};
+$('keepw').onclick = async () => { const w = worn(); w.forEach(t => { S.grave[t] = false; }); push(); for (const t of w) await melt(t); refresh(); tell(); if (w.length) say('Usure gardée. Tu peux couper la bande, ou graver encore.'); };
+
+/* ---------- Gestes en boucle ---------- */
+let armed = false; const taking = {}; const reg = {}, now = () => performance.now();
+const LOOPS = { hs: 1, fx: 1, us: 1, mix: 1 };
+function gmove(key, v) { // une main sur un curseur reprend toujours la main sur sa boucle
+  let g = taking[key];
+  if (!g) { if (S.gest[key]) { delete S.gest[key]; badge(); } if (!armed) return; g = taking[key] = { t0: now(), p: [] }; }
+  const t = Math.round(now() - g.t0), l = g.p[g.p.length - 1];
+  if (!l || t - l[0] > 28) { if (t < 60000) g.p.push([t, v]); } else l[1] = v;
+}
+function gend(key) {
+  const g = taking[key]; if (!g) return; delete taking[key]; const d = Math.round(Math.min(60000, now() - g.t0));
+  if (d > 300 && g.p.length > 2) { S.gest[key] = { d, p: g.p }; badge(); push(); say('Geste en boucle, ' + nf(d / 1000, 1) + ' s. Touche le curseur pour le reprendre.'); }
+}
+function gval(g, t) { let a = 0, b = g.p.length - 1; if (t >= g.p[b][0]) return g.p[b][1]; while (b - a > 1) { const m = (a + b) >> 1; if (g.p[m][0] <= t) a = m; else b = m; } const A = g.p[a], B = g.p[b]; return A[1] + (B[1] - A[1]) * (t - A[0]) / (B[0] - A[0] || 1); }
+setInterval(() => {
+  const ks = Object.keys(S.gest); if (!playing || !ks.length) return;
+  for (const k of ks) { const g = S.gest[k], [id, h] = k.split('.'); if (reg[id]) reg[id](gval(g, now() % g.d), h === undefined ? -1 : +h); }
+  sendP();
+}, 33);
+function badge() {
+  document.querySelectorAll('.sl').forEach(d => { const id = d.dataset.id; d.classList.toggle('lp', !!(S.gest[id] || S.gest[id + '.' + S.sel])); });
+  $('gclr').hidden = !Object.keys(S.gest).length;
+}
+$('gest').onclick = () => { armed = !armed; $('gest').setAttribute('aria-pressed', armed); say(armed ? 'Bouge un curseur, relâche : le mouvement tourne tout seul.' : 'Les gestes déjà pris continuent de tourner.'); };
+$('gclr').onclick = () => { mark('gclr'); lastKey = ''; S.gest = {}; badge(); push(); };
+
+/* ---------- Curseurs ---------- */
+const pct = v => Math.round(v * 100) + ' %';
+const near = v => RATIOS.reduce((a, b) => Math.abs(Math.log2(b / v)) < Math.abs(Math.log2(a / v)) ? b : a);
+const H = () => S.heads[S.sel], T = () => S.tapes[S.tape];
+const DEFS = {
+  hs: [
+    ['speed', 'Vitesse', -2, 1, .005, () => Math.log2(H().speed), v => { H().speed = S.snap ? near(2 ** v) : 2 ** v; }, () => '×' + nf(H().speed, 2), 0],
+    ['level', 'Niveau', 0, 1, .01, () => H().level, v => { H().level = v; }, () => pct(H().level), .7],
+    ['pitch', 'Hauteur', -12, 12, 1, () => H().pitch, v => { H().pitch = v; }, () => (H().pitch > 0 ? '+' : '') + H().pitch + ' dt', 0],
+    ['pan', 'Panoramique', -1, 1, .02, () => H().pan, v => { H().pan = Math.abs(v) < .05 ? 0 : v; }, () => H().pan ? (H().pan < 0 ? 'G ' : 'D ') + Math.round(Math.abs(H().pan) * 100) : 'Centre', 0]],
+  ts: [
+    ['start', 'Début', 0, 1, .001, () => { const s = srcOf(S.tape), m = s.l.length / s.sr - T().dur; return m > .01 ? T().start / m : 0; }, v => { const s = srcOf(S.tape); T().start = v * Math.max(0, s.l.length / s.sr - T().dur); later(); }, () => nf(T().start, 1) + ' s', 0],
+    ['dur', 'Durée', 0, 1, .001, () => { const m = maxDur(); return Math.log(T().dur / MIN) / Math.log(m / MIN || 2) || 0; }, v => { T().dur = MIN * Math.pow(maxDur() / MIN, v); later(); }, () => nf(T().dur, 1) + ' s', .6]],
+  fx: [
+    ['space', 'Espace', 0, 1, .01, 0, 0, () => pct(S.space), .55], ['shine', 'Éclat', 0, 1, .01, 0, 0, () => pct(S.shine), .25],
+    ['wow', 'Flottement', 0, 1, .01, 0, 0, () => pct(S.wow), .35], ['grain', 'Grain', 0, 1, .01, 0, 0, () => pct(S.grain), 0],
+    ['filt', 'Filtre', -1, 1, .01, 0, v => { S.filt = Math.abs(v) < .04 ? 0 : v; }, () => S.filt ? (S.filt < 0 ? 'Bas ' + hz(18000 * Math.pow(110 / 18000, -S.filt)) : 'Haut ' + hz(22 * Math.pow(5000 / 22, S.filt))) : 'Ouvert', 0],
+    ['vol', 'Volume', 0, 1, .01, 0, 0, () => pct(S.vol), .8]],
+  us: [['wear', 'Force par tour', 0, 1, .01, 0, 0, () => pct(S.wear), .5]]
+};
+const hz = f => f >= 1000 ? nf(f / 1000, 1) + ' kHz' : Math.round(f) + ' Hz';
+const maxDur = () => { const s = srcOf(S.tape); return Math.min(30, s.l.length / s.sr); };
+let lt; const later = () => { const t = S.tape; clearTimeout(lt); lt = setTimeout(() => { if (dirty[t]) return refresh(); cook(t); refresh(); push(); }, 140); };
+const show = [];
+for (const box in DEFS) for (const [id, name, lo, hi, st, g, set, txt, def] of DEFS[box]) {
+  const d = document.createElement('label'); d.className = 'sl'; d.dataset.id = id;
+  d.innerHTML = `<span>${name}</span><output id="o-${id}" for="${id}"></output><input type="range" id="${id}" min="${lo}" max="${hi}" step="${st}">`;
+  $(box).append(d); const r = d.lastChild, o = d.children[1], rd = g || (() => S[id]), wr = set || (v => { S[id] = v; });
+  const paint = () => { const f = (r.value - lo) / (hi - lo) * 100, two = lo === -hi; r.style.setProperty('--a', (two ? Math.min(50, f) : 0) + '%'); r.style.setProperty('--p', (two ? Math.max(50, f) : f) + '%'); r.style.setProperty('--c', box === 'hs' ? COL[S.sel] : box === 'ts' ? 'var(--t' + 'ab'[S.tape] + ')' : '#e4e4ea'); o.textContent = txt(); r.setAttribute('aria-valuetext', o.textContent); };
+  const key = () => box === 'hs' ? id + '.' + S.sel : id;
+  reg[id] = (v, h) => { if (h < 0 || h === S.sel) { wr(v); r.value = v; paint(); if (h >= 0) tabs(); return; } const was = S.sel; S.sel = h; wr(v); S.sel = was; tabs(); };
+  const put = v => { mark(box + id + S.sel + S.tape); if (LOOPS[box]) gmove(key(), v); wr(v); paint(); if (box === 'hs') tabs(); push(); };
+  r.oninput = () => put(+r.value);
+  r.onchange = () => gend(key());
+  r.ondblclick = () => { delete taking[key()]; r.value = def; put(def); delete taking[key()]; };
+  show.push(() => { r.value = rd(); paint(); });
+}
+reg.mix = v => { S.mix = v; paintMix(); };
+function paintMix() { const m = $('mix'), v = S.mix; m.value = v; m.setAttribute('aria-valuetext', Math.round((1 - v) * 100) + ' % A, ' + Math.round(v * 100) + ' % B'); }
+$('mix').oninput = e => { mark('mix'); gmove('mix', +e.target.value); reg.mix(+e.target.value); push(); draw(); did('mix'); };
+$('mix').onchange = () => gend('mix');
+
+/* ---------- Boutons ---------- */
+$('heads').innerHTML = COL.map((c, i) => `<button role="tab" id="h${i}" style="--c:${c}"><b>${i + 1}</b><span></span></button>`).join('');
+COL.forEach((c, i) => { $('h' + i).onclick = () => { S.sel = i; refresh(); push(); }; });
+function tabs() {
+  COL.forEach((c, i) => { const b = $('h' + i), h = S.heads[i]; b.setAttribute('aria-selected', i === S.sel); b.classList.toggle('off', !h.on); b.lastChild.textContent = h.on ? (h.rev ? '×−' : '×') + nf(h.speed, 2) + (Object.keys(S.gest).some(k => k.endsWith('.' + i)) ? ' ↻' : '') : 'Coupée'; b.setAttribute('aria-label', 'Tête ' + (i + 1) + ', ' + (h.on ? 'vitesse ' + nf(h.speed, 2) + (h.rev ? ' à l\'envers' : '') : 'coupée')); });
+}
+$('hon').onclick = () => { mark('on'); lastKey = ''; H().on = !H().on; refresh(); push(); };
+$('hrev').onclick = () => { mark('rev'); lastKey = ''; H().rev = !H().rev; refresh(); push(); };
+$('snap').onclick = () => { mark('snap'); S.snap = !S.snap; if (S.snap) S.heads.forEach(h => { h.speed = near(h.speed); }); refresh(); push(); };
+$('tA').onclick = () => { S.tape = 0; refresh(); push(); }; $('tB').onclick = () => { S.tape = 1; refresh(); push(); };
+$('lib').innerHTML = Object.keys(LIB).map(k => `<button data-s="${k}">${LIB[k][0]}</button>`).join('');
+$('lib').onclick = e => { const b = e.target.closest('button'); if (b) setSound(b.dataset.s, LIB[b.dataset.s][0], S.tape).then(tidy); };
+const onglet = id => { document.querySelectorAll('#onglets button').forEach(b => { const on = b.dataset.p === id; b.setAttribute('aria-selected', on); $(b.dataset.p).hidden = !on; }); };
+$('onglets').onclick = e => { const b = e.target.closest('button'); if (b) onglet(b.dataset.p); }; onglet('sT');
+$('zero').onclick = () => { mark('zero'); lastKey = ''; Object.assign(S, { space: 0, shine: 0, wow: 0, grain: 0, filt: 0 }); for (const k of ['space', 'shine', 'wow', 'grain', 'filt']) delete S.gest[k]; refresh(); push(); };
+$('dice').onclick = () => {
+  mark('dice'); lastKey = ''; const r = Math.random, pick = a => a[Math.floor(r() * a.length)];
+  S.heads.forEach((h, i) => { h.on = i < 2 || r() < .6; h.rev = r() < .35; h.speed = pick([1 / 4, 1 / 2, 1 / 2, 2 / 3, 3 / 4, 1, 1, 3 / 2, 2]); h.pitch = pick([0, 0, 0, 0, 12, -12, 7]); h.level = .45 + r() * .45; h.pan = Math.round((r() * 1.8 - .9) * 50) / 50; });
+  S.mix = Math.round(r() * 100) / 100; S.space = .3 + r() * .6; S.shine = r() * .6; S.wow = r() * .7; S.grain = r() < .4 ? r() * .4 : 0; S.filt = r() < .5 ? 0 : -r() * .5;
+  refresh(); push(); if (!playing) play(true);
+};
+let onMask = '';
+let undoing = false;
+$('undo').onclick = async () => {
+  if (undoing || !past.length) return; undoing = true;
+  try {
+    const o = past[past.length - 1];
+    for (const t of o.tapes) if (!await need(t.id)) { say('Ce son n\'existe plus, je ne peux pas revenir plus loin.'); past.length = 0; $('undo').disabled = true; return; }
+    if (past[past.length - 1] !== o) return;
+    past.pop(); const was = S; S = o; S.grave = was.grave; S.sel = was.sel; S.tape = was.tape; lastKey = ''; $('undo').disabled = !past.length;
+    [0, 1].forEach(t => { if (JSON.stringify(was.tapes[t]) !== JSON.stringify(S.tapes[t])) cook(t); }); refresh(); tell(); push(); tidy();
+  } finally { undoing = false; }
+};
+function refresh() {
+  $('gA').setAttribute('aria-pressed', S.grave[0]); $('gB').setAttribute('aria-pressed', S.grave[1]); $('bsrc').textContent = S.bsrc === 'mic' ? 'Micro' : 'Sortie'; badge();
+  tabs(); show.forEach(f => f());
+  $('hp').style.setProperty('--c', COL[S.sel]);
+  $('hon').textContent = H().on ? 'Active' : 'Coupée'; $('hon').setAttribute('aria-pressed', H().on); $('hrev').setAttribute('aria-pressed', H().rev);
+  $('snap').setAttribute('aria-pressed', S.snap); $('freeze').setAttribute('aria-pressed', S.freeze);
+  $('tA').setAttribute('aria-selected', !S.tape); $('tB').setAttribute('aria-selected', !!S.tape);
+  document.querySelectorAll('#lib button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === T().id));
+  const lock = dirty[S.tape]; $('start').disabled = $('dur').disabled = lock;
+  $('tname').textContent = 'Sur la bande ' + 'AB'[S.tape] + ' : ' + srcOf(S.tape).name + (lock ? '. Elle s\'use : garde l\'usure pour pouvoir changer Début et Durée.' : '');
+  paintMix(); const on = S.heads.map(h => +h.on).join(''); if (on !== onMask) { onMask = on; paintTape(); } else draw();
+}
+
+/* ---------- Dessin des bandes ---------- */
+const cv = $('cv'), g = cv.getContext('2d');
+const page = () => { const c = document.createElement('canvas'); return { c, x: c.getContext('2d') }; };
+const discs = [page(), page()], base = [page(), page()], halo = page(); // l'onde de chaque bande ; ses tubes, qui ne changent qu'avec la taille ; le halo qui suit le son
+let W = 0, dpr = 1, K = 1, rings = [[], []], pitch = 14; // rayons : rings[bande][tête], de l'extérieur vers le centre
+const drags = new Map(), held = (i, t) => { for (const k of drags.values()) if (k.i === i && k.t === t) return true; return false; }; // un doigt, un cercle
+const ang = u => u * 2 * Math.PI - Math.PI / 2, at = (r, u) => [W / 2 + Math.cos(ang(u)) * r, W / 2 + Math.sin(ang(u)) * r]; // u de 0 à 1, dans le sens horaire depuis le haut
+function size() {
+  const b = cv.getBoundingClientRect(); if (!b.width) return;
+  dpr = Math.min(3, window.devicePixelRatio || 1); W = b.width; K = W / 360; pitch = 14.4 * K;
+  for (const c of [cv, halo.c, ...discs.map(d => d.c), ...base.map(d => d.c)]) c.width = c.height = Math.round(W * dpr);
+  rings = [[0, 1, 2, 3].map(i => 164 * K - i * pitch), [0, 1, 2, 3].map(i => 100.5 * K - i * pitch)]; paintBase(); paintTape();
+}
+function paintBase() { // deux bandes : un bord lumineux chacune, le point de départ de la boucle, rien d'autre
+  const full = (x, r) => { x.beginPath(); x.arc(W / 2, W / 2, r, 0, 7); };
+  base.forEach(({ x }, t) => {
+    const R = rings[t], a = R[0] + pitch * .62, z = R[3] - pitch * .5;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
+    full(x, a); x.shadowColor = x.strokeStyle = TUBE[t]; x.shadowBlur = 9 * dpr; x.lineWidth = 1.6 * K; x.stroke(); x.shadowBlur = 0;
+    x.strokeStyle = '#fff'; x.globalAlpha = .4; x.lineWidth = 1.2 * K; x.beginPath(); x.moveTo(W / 2, W / 2 - z); x.lineTo(W / 2, W / 2 - a); x.stroke(); x.globalAlpha = 1; // la collure
+  });
+  const x = halo.x; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
+  [0, 1].forEach(t => { full(x, rings[t][0] + pitch * .62); x.shadowColor = x.strokeStyle = TUBE[t]; x.lineWidth = 2.5 * K; for (const h of [40, 16]) { x.shadowBlur = h * K * dpr; x.stroke(); } x.shadowBlur = 0; });
+}
+function paintTape() { // l'onde de la bande, une seule fois, en fond ; par-dessus, un sillon fin par tête
+  if (!W) return;
+  discs.forEach(({ x }, t) => {
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(base[t].c, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.strokeStyle = TUBE[t];
+    const n = peaks[t].length, R = rings[t], r = (R[0] + R[3]) / 2; x.globalAlpha = .24; x.lineWidth = Math.max(.8, r * 2 * Math.PI / n * .3); x.beginPath();
+    peaks[t].forEach((v, j) => { const b = ang((j + .5) / n), q = Math.cos(b), w = Math.sin(b), e = Math.max(.6, v * pitch * 1.8); x.moveTo(W / 2 + q * (r - e), W / 2 + w * (r - e)); x.lineTo(W / 2 + q * (r + e), W / 2 + w * (r + e)); });
+    x.stroke(); x.lineWidth = 1;
+    R.forEach((q, i) => { x.globalAlpha = S.heads[i].on ? .38 : .14; x.beginPath(); x.arc(W / 2, W / 2, q, 0, 7); x.stroke(); });
+    x.globalAlpha = 1;
+  });
+  draw();
+}
+function draw() {
+  if (!W) return;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineCap = 'round';
+  glow += ((playing ? loud : 0) - glow) * .18; if (glow > .01) { g.globalAlpha = Math.min(.7, glow); g.drawImage(halo.c, 0, 0, W, W); }
+  const arc = (r, u, v) => { g.beginPath(); g.arc(W / 2, W / 2, r, ang(u), ang(v)); };
+  discs.forEach(({ c }, t) => {
+    const gain = t ? Math.sin(S.mix * Math.PI / 2) : Math.cos(S.mix * Math.PI / 2), R = rings[t];
+    g.globalAlpha = .4 + .6 * gain; g.drawImage(c, 0, 0, W, W);
+    if (wpos[t] >= 0) { const [x, y] = at(R[3] - pitch / 2, wpos[t]), [X, Y] = at(R[0] + pitch / 2, wpos[t]); g.strokeStyle = '#fff'; { g.globalAlpha = 1; g.lineWidth = 2 * K; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); } }
+    S.heads.forEach((h, i) => {
+      const r = R[i], u = pos[i][t], [x, y] = at(r, u), hand = held(i, t), a = (h.on ? .35 + .65 * gain : .3); g.strokeStyle = g.fillStyle = COL[i];
+      if (hand) { g.globalAlpha = .28; g.lineWidth = pitch * .8; arc(r, 0, 1); g.stroke(); }
+      else if (i === S.sel) { g.globalAlpha = .6 * a; g.lineWidth = 1.2 * K; arc(r, 0, 1); g.stroke(); }
+      if (h.on && playing && !S.freeze && !hand) { const L = Math.min(.09, .05 * h.speed + .02); for (const [k, al] of [[1, .25], [.5, .4]]) { g.globalAlpha = a * al; g.lineWidth = 3 * K; if (h.rev) arc(r, u, u + L * k); else arc(r, u - L * k, u); g.stroke(); } } // la traînée
+      const dot = q => { g.beginPath(); g.arc(x, y, q * K, 0, 7); };
+      if (!h.on) { g.globalAlpha = .4; g.lineWidth = 1.2 * K; dot(3); g.stroke(); return; }
+      g.globalAlpha = 1; g.fillStyle = '#000'; dot(hand ? 10.5 : 8); g.fill(); g.globalAlpha = a; g.fillStyle = COL[i]; dot(hand ? 8.5 : 5.8); g.fill();
+    });
+  });
+  g.globalAlpha = 1;
+}
+function frame() { draw(); if (playing) requestAnimationFrame(frame); }
+
+/* Faire tourner un cercle au doigt */
+const xy = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+function hit(px, py) { // le point le plus proche d'abord, sinon le cercle sous le doigt
+  const d0 = Math.hypot(px - W / 2, py - W / 2); if (d0 < rings[1][3] - pitch || d0 > rings[0][0] + pitch * 1.6) return null;
+  const gain = [Math.cos(S.mix * Math.PI / 2), Math.sin(S.mix * Math.PI / 2)]; let best = null, bd = 1e9;
+  for (const t of [0, 1]) S.heads.forEach((h, i) => {
+    if (held(i, t)) return; const r = rings[t][i], [x, y] = at(r, pos[i][t]), near = Math.hypot(px - x, py - y);
+    let d = h.on && near < 24 ? near * .5 - 14 : Math.abs(d0 - r); d += (h.on ? 0 : 7) + (gain[t] < .1 ? 5 : 0); if (d < bd) { bd = d; best = { t, i }; }
+  });
+  return best;
+}
+const turn = (px, py) => Math.atan2(py - W / 2, px - W / 2) / (2 * Math.PI);
+cv.addEventListener('pointerdown', e => {
+  const p = xy(e), k = hit(...p); if (!k) return; e.preventDefault(); k.a = turn(...p); drags.set(e.pointerId, k); S.sel = k.i;
+  try { cv.setPointerCapture(e.pointerId); } catch (x) {} send({ k: 'hold', h: k.i, t: k.t, on: true }); refresh();
+});
+cv.addEventListener('pointermove', e => {
+  const k = drags.get(e.pointerId); if (!k) return; const a = turn(...xy(e)); let d = a - k.a; if (d > .5) d -= 1; else if (d < -.5) d += 1; k.a = a;
+  pos[k.i][k.t] = (pos[k.i][k.t] + d + 1) % 1; send({ k: 'scrub', h: k.i, t: k.t, d }); if ((k.d = (k.d || 0) + Math.abs(d)) > .06) did('tourne'); if (!playing) draw();
+});
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { const k = drags.get(e.pointerId); if (!k) return; drags.delete(e.pointerId); send({ k: 'hold', h: k.i, t: k.t, on: false }); draw(); });
+cv.addEventListener('touchstart', e => { if (e.cancelable && hit(...xy(e.changedTouches[0]))) e.preventDefault(); }, { passive: false });
+addEventListener('keydown', e => { if (e.code === 'Space' && !/BUTTON|INPUT|AUDIO/.test(e.target.tagName)) { e.preventDefault(); play(!playing); } });
+
+/* Mesure cachée : cinq appuis rapides sur le titre. Dit si le téléphone a de la marge, sans rien ajouter à l'écran. */
+let taps = [];
+document.querySelector('h1').onclick = () => {
+  const n = Date.now(); taps = taps.filter(t => n - t < 2500).concat(n); if (taps.length < 5) return; taps = [];
+  say('Mesure en cours…'); setTimeout(() => {
+    const sr = ctx ? ctx.sampleRate : 48000, e = makeEngine(sr, () => {}), L = new Float32Array(128), R = new Float32Array(128), h = { on: true, rev: false, speed: .75, pitch: 7, level: .8, pan: 0 };
+    e.msg({ k: 'p', p: { mix: .5, freeze: false, vol: .8, space: .6, shine: .5, grain: .3, filt: 0, wow: .4, wear: .5, grave: [true, true], heads: [h, h, h, h] } });
+    for (const t of [0, 1]) { const l = Float32Array.from({ length: sr * 3 }, (_, i) => Math.sin(i / 30) * .5); e.msg({ k: 'tape', t, l, r: l.slice(), sr, nb: 100 }); }
+    e.msg({ k: 'play', on: true }); const run = sec => { const t0 = performance.now(), b = Math.floor(sec * sr / 128); for (let i = 0; i < b; i++) e.render(null, L, R); return sec * 1000 / (performance.now() - t0); };
+    run(1); const x = run(2), i = window.wakame.infos(), v = (navigator.userAgent.match(/Chrome\/(\d+)/) || navigator.userAgent.match(/Version\/([\d.]+)/) || [0, '?'])[1];
+    say('Moteur à fond : ' + nf(x, 1) + ' fois le temps réel. ' + (x > 3 ? 'Large.' : x > 1.6 ? 'Ça passe.' : 'Trop juste.') + ' Son ' + (ctx ? i.worklet ? 'normal' : 'en secours' : 'éteint') + ', ' + sr + ' Hz, ' + (app ? 'WebView ' : 'navigateur ') + v + ', ' + Math.round(i.ram / 1e6) + ' Mo.');
+  }, 60);
+};
+
+/* ---------- Notice : la visite se fait sur le vrai écran, et tout reste jouable pendant ce temps ---------- */
+const PAS = [ // t : titre, p : texte, q : ce qu'on éclaire, v : ce qui doit rester visible, geste : le doigt montré, fait : l'action attendue, ok : la réponse
+  { t: 'Le mange-bande', p: 'Deux bandes tournent en boucle, quatre têtes les lisent en même temps. On fait le tour ensemble, une minute, sur le vrai écran.' },
+  { t: 'Lance les bandes', p: 'Appuie au centre du disque.', q: '#play', v: '.loop', geste: 'tape', fait: 'play', ok: 'Ça tourne.' },
+  { t: 'Fais tourner les cercles', p: 'Chaque cercle est une tête posée sur une bande : A dehors, B dedans. Attrape un cercle, pousse-le ou retiens-le : le son suit ton doigt.', q: '.loop', geste: 'tourne', fait: 'tourne', ok: 'Voilà, tu scratches.' },
+  { t: 'Passe d\'une bande à l\'autre', p: 'À gauche tu entends A, à droite B. Au milieu, les deux.', q: '.ab', geste: 'glisse', fait: 'mix', ok: 'C\'est ça.' },
+  { t: 'Attrape un son', p: 'Maintiens Rafale, fais du bruit, relâche : ton son remplace la bande et tourne aussitôt. Le bouton d\'à côté choisit la source : le micro, ou ce qui sort de l\'appli. Raté ? Annuler, tout en haut.', q: '.act', d: '#burst', geste: 'tiens', fait: 'rafale', ok: 'Ton son tourne.' },
+  { t: 'Règle chaque tête', p: 'Quatre têtes, quatre couleurs. Choisis-en une, puis change sa vitesse ou sa hauteur, mets-la à l\'envers, ou coupe-la.', q: '.side', o: 'sT' },
+  { t: 'Mets tes sons', p: 'Choisis la bande A ou B, puis enregistre, importe un fichier ou prends un son fourni. Début et Durée découpent la boucle.', q: '.side', o: 'sB' },
+  { t: 'Ajoute des effets', p: 'Boucler les gestes retient tes mouvements : bouge un curseur, relâche, et il continue tout seul.', q: '.side', o: 'sE' },
+  { t: 'Use la bande', p: 'Graver imprime les effets dans la bande, un peu plus à chaque tour. Bande neuve te rend le son de départ.', q: '.side', o: 'sU' },
+  { t: 'Garde le résultat', p: 'Capture jusqu\'à deux minutes, puis enregistre le fichier WAV. C\'est tout ! Pour revoir cette notice : le « ? », dans le coin du disque.', q: '.side', o: 'sC' }];
+if (IOS && !navigator.standalone) PAS[0].p += ' Pour l\'avoir en plein écran et sans réseau : bouton Partager de Safari, puis « Sur l\'écran d\'accueil ». Fais-le avant d\'enregistrer tes sons, ils ne suivent pas.';
+const doux = () => !matchMedia('(prefers-reduced-motion:reduce)').matches;
+let pas = -1, boite = null;
+function notice(n) {
+  const s = PAS[n], fini = pas >= 0 && !s; pas = s ? n : -1; document.body.classList.toggle('visite', !!s); for (const k of ['trou', 'fiche']) $(k).hidden = !s; $('doigt').hidden = !(s && s.geste);
+  if (!s) { boite = null; did = () => {}; try { localStorage.setItem('wakameNotice', '1'); } catch (e) {} if (fini) { scrollTo({ top: 0, behavior: doux() ? 'smooth' : 'auto' }); $('help').focus({ preventScroll: true }); } return; }
+  if (s.o) onglet(s.o); $('ft').textContent = s.t; $('fp').textContent = s.p; $('fn').textContent = n ? n + ' sur ' + (PAS.length - 1) : ''; $('fok').textContent = ''; $('fok').hidden = !s.fait; $('fiche').classList.toggle('fait', !s.fait); $('fiche').scrollTop = 0;
+  $('fret').hidden = !n; $('fno').hidden = n === PAS.length - 1; $('fsui').textContent = !n ? 'C\'est parti' : n === PAS.length - 1 ? 'Jouer' : 'Suivant';
+  did = k => { if (k !== s.fait || $('fok').textContent) return; $('fok').textContent = s.ok; $('fiche').classList.add('fait'); $('doigt').hidden = true; };
+  if (s.fait === 'play' && playing) did('play');
+  $('doigt').className = s.geste || ''; $('trou').classList.toggle('rien', !s.q);
+  if (s.q) { // centré au-dessus de la fiche ; trop haut pour tenir, on montre le début
+    const b = document.querySelector(s.v || s.q).getBoundingClientRect(), f = $('fiche').getBoundingClientRect(), libre = f.left > innerWidth * .4 && innerHeight <= 500 ? innerHeight : f.top; scrollTo({ top: scrollY + b.top - Math.max(14, (libre - b.height) / 2), behavior: doux() ? 'smooth' : 'auto' });
+  }
+  $('ft').focus({ preventScroll: true }); if (!boite) requestAnimationFrame(suit); boite = boite || [innerWidth / 2, innerHeight / 3, 0, 0];
+}
+function suit() { // l'éclairage suit sa cible, même si l'écran défile ou tourne
+  if (pas < 0) return; const s = PAS[pas], b = s.q && document.querySelector(s.q).getBoundingClientRect(), m = 7, but = b ? [b.left - m, b.top - m, b.width + 2 * m, b.height + 2 * m] : [innerWidth / 2, innerHeight / 3, 0, 0];
+  let bouge = false; boite = boite.map((x, i) => { const d = but[i] - x; if (Math.abs(d) < .5) return but[i]; bouge = true; return doux() ? x + d * .28 : but[i]; });
+  const e = $('trou').style, k = boite.join(); if (k !== e.getPropertyValue('--k')) { e.setProperty('--k', k); e.transform = `translate(${boite[0]}px,${boite[1]}px)`; e.width = boite[2] + 'px'; e.height = boite[3] + 'px'; e.borderRadius = s.q === '#play' || s.q === '.loop' ? '50%' : ''; }
+  if (s.geste && !$('doigt').hidden) { const c = document.querySelector(s.d || s.q).getBoundingClientRect(), z = $('doigt').style; z.transform = `translate(${c.left + c.width / 2}px,${c.top + c.height / 2}px)`; z.setProperty('--r', (s.geste === 'tourne' ? rings[0][0] : c.width * .24) + 'px'); z.opacity = bouge ? 0 : 1; }
+  requestAnimationFrame(suit);
+}
+$('help').onclick = () => notice(0); $('fno').onclick = () => notice(-1); $('fret').onclick = () => notice(pas - 1); $('fsui').onclick = () => notice(pas + 1);
+addEventListener('keydown', e => { if (e.key === 'Escape' && pas >= 0) notice(-1); });
+
+/* ---------- Départ ---------- */
+addEventListener('pagehide', save);
+const ro = new ResizeObserver(size); ro.observe(cv);
+(async () => {
+  const lost = []; let readable = true;
+  for (const t of [0, 1]) { const got = await need(S.tapes[t].id); if (!got) { lost.push('AB'[t]); if (got === false) { healthy = false; readable = false; } S.tapes[t] = copy(START.tapes[t]); } } // lecture ratée : on ne touche à rien sur le disque
+  started = readable; cook(0); cook(1); refresh(); tidy();
+  const it = $('intro'); requestAnimationFrame(() => it.classList.add('go')); setTimeout(() => it.classList.add('out'), 1350); setTimeout(() => it.remove(), 1850);
+  if (lost.length) say('Je n\'ai pas retrouvé le son de la bande ' + lost.join(' ni de la ') + (readable ? '.' : '. Ferme et relance l\'appli pour réessayer.'));
+  else if (!window.CSS || !CSS.supports('aspect-ratio', '1')) say(app ? 'Mets à jour « Android System WebView » : la tienne est trop ancienne pour Wakame.' : 'Ce navigateur est trop ancien pour Wakame. Mets ton appareil à jour.');
+  else { let vue = null; try { vue = localStorage.getItem('wakameNotice'); } catch (e) { vue = 1; } if (!vue) setTimeout(() => notice(0), 1400); } // première fois : on fait visiter
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintTape);
+})();
+}
+</script>
+</body>
+</html>
