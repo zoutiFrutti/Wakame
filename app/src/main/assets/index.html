@@ -52,33 +52,32 @@ h1{display:flex;align-items:center;gap:5px;font-size:23px}.logo{width:38px;heigh
 </header>
 
 <style>
-.deck{padding:12px 12px 16px}
-.loop{position:relative;width:100%;max-width:480px;margin:auto;aspect-ratio:1/1.06}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-.mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none}
+.deck{padding:6px 6px 16px;margin-inline:-9px}
+.loop{position:relative;width:100%;max-width:520px;margin:auto;aspect-ratio:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:50%}
+.mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .mid button{pointer-events:auto}
-#play{width:96px;height:96px;border-radius:50%;border:4px solid var(--acc);color:var(--acc);padding:0;box-shadow:0 0 26px -2px var(--acc),inset 0 0 20px -4px var(--acc)}
-#play svg{width:38px;height:38px;fill:currentColor}
+#play{width:23%;aspect-ratio:1;border-radius:50%;border:3px solid var(--acc);color:var(--acc);padding:0;box-shadow:0 0 26px -2px var(--acc),inset 0 0 20px -4px var(--acc)}
+#play svg{width:42%;height:42%;fill:currentColor}
 .ab{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;max-width:480px;margin:6px auto 0;padding:0 6px;font-weight:700;font-size:18px}
 .ab input{--p:0%;--c:var(--ta)}.ab span:first-child,#tA{color:var(--ta);--c:var(--ta)}.ab span:last-child,#tB{color:var(--tb);--c:var(--tb)}
 .act{display:flex;flex-wrap:wrap;gap:8px;max-width:480px;margin:6px auto 4px;padding:0 6px}
 #burst{flex:1 1 150px;min-height:60px;font-size:18px;font-weight:700;--c:var(--ta);color:var(--ta);border-color:var(--ta);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #burst[aria-pressed=true]{background:var(--ta);color:#000}
-#bsrc{flex:0 1 auto;min-width:92px;min-height:60px}#gest,#gclr{flex:1 1 150px}
+#bsrc{flex:0 1 auto;min-width:92px;min-height:60px}#freeze{flex:0 1 auto;min-width:92px}#gest,#gclr{flex:1 1 150px}
 .sl.lp span::after{content:" en boucle";color:var(--c,var(--acc));font-size:13px}
 #say{max-width:480px;margin:4px auto 0;padding:0 6px;min-height:21px}
 </style>
 <section class="deck" aria-label="Bandes">
   <div class="loop">
-    <canvas id="cv" role="img" aria-label="Deux boucles de bande avec les têtes de lecture qui tournent dessus"></canvas>
+    <canvas id="cv" role="img" aria-label="Un vinyle à huit cercles : les quatre têtes sur la bande A dehors, sur la bande B dedans"></canvas>
     <div class="mid">
       <button id="play" aria-label="Lecture"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ico" d="M7 4.5v15l12.5-7.5z"/></svg></button>
-      <button id="freeze" aria-pressed="false">Figer</button>
     </div>
   </div>
   <div class="ab"><span>A</span><input type="range" id="mix" min="0" max="1" step=".01" aria-label="Fondu entre la bande A et la bande B"><span>B</span></div>
-  <div class="act"><button id="burst" aria-description="Maintenir pour enregistrer. Avec un lecteur d'écran, utilise plutôt Enregistrer.">Rafale</button><button id="bsrc" aria-label="Source de la rafale"></button><button id="gest" aria-pressed="false">Boucler les gestes</button><button id="gclr" hidden>Effacer les gestes</button></div>
-  <p id="say" role="status">Appuie sur lecture, puis fais glisser les têtes sur la bande.</p>
+  <div class="act"><button id="burst" aria-description="Maintenir pour enregistrer. Avec un lecteur d'écran, utilise plutôt Enregistrer.">Rafale</button><button id="bsrc" aria-label="Source de la rafale"></button><button id="freeze" aria-pressed="false">Figer</button><button id="gest" aria-pressed="false">Boucler les gestes</button><button id="gclr" hidden>Effacer les gestes</button></div>
+  <p id="say" role="status">Appuie sur lecture, puis fais tourner les cercles au doigt.</p>
 </section>
 
 <div class="side">
@@ -143,7 +142,7 @@ function makeEngine(sr, post) {
   const tapes = [0, 1].map(id => ({ id, pk: null, pkNew: false, l: null, r: null, len: 0, ratio: 1, next: null, g: 0, w: 0, acc: 0, k: 0, mk: 1, e: 0, ex: 0, e0: 0, pass: 0, a: 0, b: 0, wn: 0, of: 0, dof: 0, nb: 100, bin: 0, top: 0, hn: 0, h: [0, 0],
     ap: [0, 1].map(c => [23, 37, 53, 79].map(m => ({ b: new Float32Array(Math.round((m + c * 1.7) * sr / 1000)), w: 0 }))), f: [0, 1, 2, 3].map(() => ({ a: 0, b: 0 })) }));
   const heads = [0, 1, 2, 3].map(i => ({
-    pos: [0, 0], old: [0, 0], xf: [0, 0], want: [-1, -1], gl: 0.9, gr2: 0.9, tl: 0.9, tr: 0.9, pr: 1, lvl: 0, sp: 1, pm: 0, g: i * 0.23,
+    pos: [0, 0], hold: [false, false], rem: [0, 0], v: [0, 0], hb: [0, 0], gl: 0.9, gr2: 0.9, tl: 0.9, tr: 0.9, pr: 1, lvl: 0, sp: 1, pm: 0, g: i * 0.23,
     gr: [0, 1].map(k => ({ t: k * 0.5, o: 0 }))
   }));
   const s = { space: 0, shine: 0, grain: 0, filt: 0, wow: 0 };
@@ -223,7 +222,11 @@ function makeEngine(sr, post) {
     }
     else if (m.k === 'play') { playing = m.on; if (m.on) { still = false; } }
     else if (m.k === 'tape') tapes[m.t].next = m;
-    else if (m.k === 'seek') { const t = tapes[m.t]; if (t.len) heads[m.h].want[m.t] = Math.min(0.999999, Math.max(0, m.u)) * t.len; }
+    else if (m.k === 'hold') { const H = heads[m.h]; H.hold[m.t] = m.on; H.rem[m.t] = 0; }
+    else if (m.k === 'scrub') { // m.d en tours, positif ou négatif
+      const H = heads[m.h], n = tapes[m.t].len, d = m.d * n;
+      if (playing) H.rem[m.t] += d; else if (n) { const x = (H.pos[m.t] + d) % n; H.pos[m.t] = x < 0 ? x + n : x; }
+    }
     else if (m.k === 'cap') { if (m.n) { cap.n = 0; capLeft = m.n; } else if (capLeft) endCap(); }
     else if (m.k === 'rec') { if (m.n) { rec.n = 0; noInp = 0; recLeft = m.n; recOut = !!m.out; } else if (recLeft) endRec(); }
     else if (m.k === 'dump') { const t = tapes[m.t], l = t.len && !t.next ? t.l.slice() : null, r = l && t.r.slice(); post({ k: 'dump', t: m.t, l, r, sr: t.ratio * sr, pass: t.pass }, l ? [l.buffer, r.buffer] : []); }
@@ -266,7 +269,7 @@ function makeEngine(sr, post) {
     const wet = Math.sin(s.space * Math.PI / 2) * 1.5 * Math.sqrt(1 - fb[3] * fb[3]) , dry = 1 - 0.55 * s.space;
     const steps = Math.pow(2, 13 - 9 * s.grain), hold = 1 + s.grain * s.grain * 11, drv = 1 + 5 * s.grain, dn = 1 / Math.tanh(drv * 0.7) * 0.7, cm = Math.min(1, s.grain * 2);
     const ec = { fL, fH, steps, hold, drv, dn, cm };
-    const W = sr * 0.11, GL = sr * 0.32, xs = 1 / (sr * 0.01), oct = s.shine > 0.0005 ? 1 : 0;
+    const W = sr * 0.11, GL = sr * 0.32, c1 = 1 / (sr * 0.03), c2 = 4 * c1, qh = 1 - Math.exp(-1 / (sr * 0.008)), oct = s.shine > 0.0005 ? 1 : 0;
     // Les ondulations lentes sont calculées une fois par bloc, puis suivies en ligne droite
     wowA += 0.55 * N / sr; wowA -= Math.floor(wowA); wowB += 6.3 * N / sr; wowB -= Math.floor(wowB);
     const dwob = (1 + s.wow * s.wow * (0.035 * Math.sin(TAU * wowA) + 0.007 * Math.sin(TAU * wowB)) - wob) / N;
@@ -285,7 +288,7 @@ function makeEngine(sr, post) {
           t.g -= 60 / sr;
           if (t.g <= 0) {
             const old = t.len, m = t.next; t.g = 0; t.l = m.l; t.r = m.r; t.len = m.l.length; t.ratio = m.sr / sr; t.next = null; t.nb = m.nb; t.pk = new Float32Array(m.nb); t.pkNew = false; t.w = t.acc = t.k = t.e = t.ex = t.e0 = t.pass = t.bin = t.top = 0; t.mk = 1;
-            heads.forEach((h, j) => { h.pos[ti] = (old ? h.pos[ti] / old : j * 0.25) * t.len; h.xf[ti] = 0; h.want[ti] = -1; });
+            heads.forEach((h, j) => { h.pos[ti] = (old ? h.pos[ti] / old : j * 0.25) * t.len; h.rem[ti] = h.v[ti] = 0; });
           }
         } else if (t.len) {
           if (t.g < 1) t.g = Math.min(1, t.g + 60 / sr);
@@ -307,15 +310,15 @@ function makeEngine(sr, post) {
         let hl = 0, hr = 0;
         for (let t = 0; t < 2; t++) {
           const T = tapes[t]; if (!T.len) continue;
-          const n = T.len, d = live * T.ratio;
-          // Tête déplacée au doigt : l'ancienne position s'éteint pendant que la nouvelle monte (10 ms)
-          if (H.want[t] >= 0 && H.xf[t] <= 0) { H.old[t] = H.pos[t]; H.pos[t] = H.want[t]; H.want[t] = -1; H.xf[t] = 1; }
+          const n = T.len; let d = live * T.ratio;
+          // Cercle tenu : la tête suit la main avec un peu d'inertie, comme un vrai plateau, et le son monte ou descend avec elle
+          if (H.hold[t] || H.hb[t] > 0.0005) {
+            H.hb[t] += ((H.hold[t] ? 1 : 0) - H.hb[t]) * qh; let w = H.rem[t] * c1; w = w > 16 ? 16 : w < -16 ? -16 : w;
+            H.v[t] += (w - H.v[t]) * c2; H.rem[t] -= H.v[t] * (H.hold[t] ? 1 : 0); d += (H.v[t] - d) * H.hb[t];
+          }
           let p = H.pos[t] + d; if (p >= n) p -= n; else if (p < 0) p += n; H.pos[t] = p;
-          let x = H.xf[t]; if (x > 0) { H.xf[t] = x - xs; H.old[t] += d; }
           const g = (t ? xb : xa) * T.g; if (g < 0.0004 || quiet) continue;
-          voice(T, H, p, rate, W, GL, frozen); let va = V[2], vb = V[3];
-          if (x > 0) { x = x * x * (3 - 2 * x); voice(T, H, H.old[t], rate, W, GL, frozen); va += (V[2] - va) * x; vb += (V[3] - vb) * x; }
-          hl += va * g; hr += vb * g;
+          voice(T, H, p, rate, W, GL, frozen); hl += V[2] * g; hr += V[3] * g;
         }
         l += hl * H.lvl * H.gl; r += hr * H.lvl * H.gr2;
       }
@@ -371,7 +374,7 @@ function makeEngine(sr, post) {
     tick += N;
     if (tick > sr / 30) { // une seule nouvelle à la fois pour l'écran, l'onde usée environ deux fois par seconde
       tick = 0; posN = (posN + 1) % 14;
-      const m = { k: 'pos', p: heads.map(h => h.pos.map((x, t) => tapes[t].len ? (h.want[t] >= 0 ? h.want[t] : x) / tapes[t].len : 0)), w: tapes.map(t => t.k > 0.0005 && t.len ? t.w / t.len : -1), n: tapes.map(t => t.pass) };
+      const m = { k: 'pos', p: heads.map(h => h.pos.map((x, t) => tapes[t].len ? x / tapes[t].len : 0)), w: tapes.map(t => t.k > 0.0005 && t.len ? t.w / t.len : -1), n: tapes.map(t => t.pass) };
       if (!posN) for (const t of tapes) if (t.pkNew) { t.pkNew = false; (m.pk = m.pk || [null, null])[t.id] = t.pk.slice(); }
       post(m);
     }
@@ -563,7 +566,8 @@ function tell() {
 let pos = [0, 1, 2, 3].map(j => [j * .25, j * .25]);
 function heard(m) {
   if (m.k === 'pos') {
-    pos = m.p; wpos = m.w; if (m.n[0] !== turns[0] || m.n[1] !== turns[1]) { turns = m.n; tell(); }
+    pos = m.p.map((a, i) => a.map((u, t) => held(i, t) ? pos[i][t] : u)); // un cercle tenu suit le doigt, pas le moteur
+    wpos = m.w; if (m.n[0] !== turns[0] || m.n[1] !== turns[1]) { turns = m.n; tell(); }
     if (m.pk) { m.pk.forEach((a, t) => { if (a && a.length === peaks[t].length) peaks[t] = Array.from(a, v => Math.pow(Math.min(1.2, v / tops[t]), 1.6)); }); if (!repaint) repaint = requestAnimationFrame(() => { repaint = 0; paintTape(); }); }
   }
   else if (m.k === 'dump') { const ok = dumps[m.t]; dumps[m.t] = null; if (ok) ok(m); }
@@ -585,7 +589,7 @@ async function play(on) {
   playing = on; send({ k: 'play', on }); if (app) app.playing(on); if (!on) rest();
   $('ico').setAttribute('d', on ? 'M6 5h4.5v14H6zM13.5 5H18v14h-4.5z' : 'M7 4.5v15l12.5-7.5z');
   $('play').setAttribute('aria-label', on ? 'Pause' : 'Lecture');
-  if (on) { if (/^Appuie/.test($('say').textContent)) say('Fais glisser les têtes sur la bande pour les déplacer.'); requestAnimationFrame(frame); }
+  if (on) { if (/^Appuie/.test($('say').textContent)) say('Fais tourner un cercle au doigt, en avant ou en arrière.'); requestAnimationFrame(frame); }
 }
 $('play').onclick = () => play(!playing);
 $('freeze').onclick = () => { S.freeze = !S.freeze; $('freeze').setAttribute('aria-pressed', S.freeze); push(); };
@@ -696,7 +700,7 @@ window.wakame = { // appelé par Android
     await Promise.all([melt(0), melt(1)]); send({ k: 'still' });
     setTimeout(() => { if (!busyNow()) ctx.suspend(); }, 700);
   },
-  infos: () => ({ ram: Object.values(mine).reduce((n, s) => n + s.l.byteLength + (s.r === s.l ? 0 : s.r.byteLength), 0), sons: Object.keys(mine).length, moteur: ctx ? ctx.state : 'éteint', worklet: !!node && !local, tetes: pos.map(a => a.map((u, t) => at(t, u).slice(0, 2))) }),
+  infos: () => ({ ram: Object.values(mine).reduce((n, s) => n + s.l.byteLength + (s.r === s.l ? 0 : s.r.byteLength), 0), sons: Object.keys(mine).length, moteur: ctx ? ctx.state : 'éteint', worklet: !!node && !local, tetes: pos.map((a, i) => a.map((u, t) => at(rings[t][i], u))), tours: pos }),
   saved(ok) { $('save').disabled = false; if (ok !== null) say(ok ? 'WAV enregistré.' : 'Le WAV n\'a pas pu être enregistré.'); }
 };
 
@@ -799,6 +803,7 @@ $('dice').onclick = () => {
   S.mix = Math.round(r() * 100) / 100; S.space = .3 + r() * .6; S.shine = r() * .6; S.wow = r() * .7; S.grain = r() < .4 ? r() * .4 : 0; S.filt = r() < .5 ? 0 : -r() * .5;
   refresh(); push(); if (!playing) play(true);
 };
+let onMask = '';
 let undoing = false;
 $('undo').onclick = async () => {
   if (undoing || !past.length) return; undoing = true;
@@ -820,97 +825,85 @@ function refresh() {
   document.querySelectorAll('#lib button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === T().id));
   const lock = dirty[S.tape]; $('start').disabled = $('dur').disabled = lock;
   $('tname').textContent = 'Sur la bande ' + 'AB'[S.tape] + ' : ' + srcOf(S.tape).name + (lock ? '. Elle s\'use : garde l\'usure pour pouvoir changer Début et Durée.' : '');
-  paintMix(); draw();
+  paintMix(); const on = S.heads.map(h => +h.on).join(''); if (on !== onMask) { onMask = on; paintTape(); } else draw();
 }
 
 /* ---------- Dessin des bandes ---------- */
-const cv = $('cv'), g = cv.getContext('2d'), tapeCv = document.createElement('canvas'), tg = tapeCv.getContext('2d'), tubeCv = document.createElement('canvas'), bg = tubeCv.getContext('2d');
-let W = 0, Hh = 0, dpr = 1, geo = [];
-// Le tracé de chaque bande est calculé une fois : 1024 points, avec leur normale, dans le sens horaire depuis le haut
-const LUT = 4096, lut = [new Float32Array(LUT), new Float32Array(LUT)];
-function trace({ x, y, w, h, r }, out) {
-  const a = Math.PI * r / 2, sw = w - 2 * r, sh = h - 2 * r, L = 2 * sw + 2 * sh + 4 * a;
-  const seg = [[sw / 2, 0, x + w / 2, y, 1, 0], [a, 1, x + w - r, y + r, -Math.PI / 2], [sh, 0, x + w, y + r, 0, 1], [a, 1, x + w - r, y + h - r, 0], [sw, 0, x + w - r, y + h, -1, 0], [a, 1, x + r, y + h - r, Math.PI / 2], [sh, 0, x, y + h - r, 0, -1], [a, 1, x + r, y + r, Math.PI], [sw / 2 + 1, 0, x + r, y, 1, 0]];
-  for (let i = 0; i < LUT / 4; i++) {
-    let d = i / (LUT / 4) * L; for (const s of seg) {
-      if (d <= s[0]) { const k = s[4] + d / r; out.set(s[1] ? [s[2] + Math.cos(k) * r, s[3] + Math.sin(k) * r, Math.cos(k), Math.sin(k)] : [s[2] + s[4] * d, s[3] + s[5] * d, s[5], -s[4]], i * 4); break; }
-      d -= s[0];
-    }
-  }
-}
-function at(t, u) { // point et normale sur la bande t, u de 0 à 1
-  const a = lut[t], n = LUT / 4, v = (((u % 1) + 1) % 1) * n, i = Math.floor(v) % n, j = (i + 1) % n, f = v - Math.floor(v), o = [0, 0, 0, 0];
-  for (let k = 0; k < 4; k++) o[k] = a[i * 4 + k] + (a[j * 4 + k] - a[i * 4 + k]) * f; return o;
-}
-function rounded(c, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); } // roundRect manque aux WebView d'avant 2022
+const cv = $('cv'), g = cv.getContext('2d');
+const discs = [0, 1].map(() => { const c = document.createElement('canvas'); return { c, x: c.getContext('2d') }; }); // un dessin fixe par bande, refait seulement quand l'onde change
+let W = 0, dpr = 1, K = 1, rings = [[], []], pitch = 14; // rayons : rings[bande][tête], de l'extérieur vers le centre
+const drags = new Map(), held = (i, t) => { for (const k of drags.values()) if (k.i === i && k.t === t) return true; return false; }; // un doigt, un cercle
+const ang = u => u * 2 * Math.PI - Math.PI / 2, at = (r, u) => [W / 2 + Math.cos(ang(u)) * r, W / 2 + Math.sin(ang(u)) * r]; // u de 0 à 1, dans le sens horaire depuis le haut
 function size() {
   const b = cv.getBoundingClientRect(); if (!b.width) return;
-  dpr = Math.min(3, window.devicePixelRatio || 1); W = b.width; Hh = b.height;
-  for (const c of [cv, tapeCv, tubeCv]) { c.width = W * dpr; c.height = Hh * dpr; }
-  const k = W / 360, box = (i, bw) => ({ x: i, y: i, w: W - 2 * i, h: Hh - 2 * i, r: 96 * k - i, bw });
-  geo = [box(30 * k, 34 * k), box(71 * k, 28 * k)]; geo.forEach((o, t) => trace(o, lut[t])); paintTubes(); paintTape();
-}
-function paintTubes() { // ne change qu'avec la taille de l'écran
-  bg.setTransform(dpr, 0, 0, dpr, 0, 0); bg.clearRect(0, 0, W, Hh);
-  geo.forEach((o, t) => {
-    const path = d => { bg.beginPath(); rounded(bg, o.x - d, o.y - d, o.w + 2 * d, o.h + 2 * d, o.r + d); };
-    path(0); bg.lineWidth = o.bw; bg.strokeStyle = '#000'; bg.stroke();
-    // deux tubes néon : le halo d'abord, puis le coeur clair
-    for (const d of [o.bw / 2 - 1.5, 1.5 - o.bw / 2]) { path(d); bg.shadowColor = TUBE[t]; bg.strokeStyle = TUBE[t]; bg.lineWidth = 3; for (const h of [18, 7]) { bg.shadowBlur = h * dpr; bg.stroke(); } bg.shadowBlur = 0; bg.lineWidth = 1; bg.strokeStyle = CORE[t]; bg.stroke(); }
-  });
+  dpr = Math.min(3, window.devicePixelRatio || 1); W = b.width; K = W / 360; pitch = 14.4 * K;
+  for (const c of [cv, discs[0].c, discs[1].c]) c.width = c.height = Math.round(W * dpr);
+  rings = [[0, 1, 2, 3].map(i => 164 * K - i * pitch), [0, 1, 2, 3].map(i => 100.5 * K - i * pitch)]; paintTape();
 }
 function paintTape() {
-  if (!geo.length) return;
-  tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, tapeCv.width, tapeCv.height); tg.drawImage(tubeCv, 0, 0); tg.setTransform(dpr, 0, 0, dpr, 0, 0);
-  geo.forEach((o, t) => {
-    // toute l'onde en un seul tracé : un halo à calculer au lieu de 168
-    tg.lineCap = 'round'; tg.lineWidth = o.bw * .08; tg.strokeStyle = TUBE[t]; tg.shadowColor = TUBE[t]; tg.shadowBlur = 6 * dpr; tg.beginPath();
-    peaks[t].forEach((v, i) => { const [x, y, nx, ny] = at(t, (i + .5) / peaks[t].length), e = Math.max(.02, v * .36) * o.bw; tg.moveTo(x - nx * e, y - ny * e); tg.lineTo(x + nx * e, y + ny * e); });
-    tg.stroke(); tg.shadowBlur = 0;
-    const [sx, sy] = at(t, 0); tg.fillStyle = '#fff'; tg.beginPath(); tg.moveTo(sx - 5, sy + o.bw / 2); tg.lineTo(sx + 1, sy + o.bw / 2); tg.lineTo(sx + 7, sy - o.bw / 2); tg.lineTo(sx + 1, sy - o.bw / 2); tg.fill(); // la collure
-    tg.font = '700 ' + o.bw * .5 + 'px system-ui,sans-serif'; tg.textAlign = 'center'; tg.textBaseline = 'middle';
-    tg.fillStyle = '#000'; tg.beginPath(); tg.arc(sx - 24, sy, o.bw * .38, 0, 7); tg.fill(); tg.fillStyle = CORE[t]; tg.fillText('AB'[t], sx - 24, sy + 1);
+  if (!W) return;
+  discs.forEach(({ c, x }, t) => {
+    const R = rings[t], a = R[0] + pitch * .5, z = R[3] - pitch * .5, full = r => { x.beginPath(); x.arc(W / 2, W / 2, r, 0, 7); };
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W); x.lineCap = 'butt';
+    // les sillons : un filet entre chaque cercle, l'onde de la bande gravée dans chacun
+    x.strokeStyle = TUBE[t]; x.lineWidth = 1; x.globalAlpha = .4; for (let i = 1; i < 4; i++) { full(R[i] + pitch / 2); x.stroke(); }
+    R.forEach((r, i) => {
+      const on = S.heads[i].on, n = peaks[t].length; x.globalAlpha = on ? 1 : .28; x.lineWidth = Math.max(1, r * 2 * Math.PI / n * .42); x.beginPath();
+      peaks[t].forEach((v, j) => { const b = ang((j + .5) / n), e = Math.max(.6, v * pitch * .34), q = Math.cos(b), w = Math.sin(b); x.moveTo(W / 2 + q * (r - e), W / 2 + w * (r - e)); x.lineTo(W / 2 + q * (r + e), W / 2 + w * (r + e)); });
+      x.stroke();
+    });
+    x.globalAlpha = 1;
+    // les deux tubes néon qui bordent la bande
+    for (const r of [a, z]) { full(r); x.shadowColor = x.strokeStyle = TUBE[t]; x.lineWidth = 2.4; for (const h of [16, 6]) { x.shadowBlur = h * dpr; x.stroke(); } x.shadowBlur = 0; x.lineWidth = .9; x.strokeStyle = CORE[t]; x.stroke(); }
+    x.strokeStyle = '#fff'; x.lineWidth = 3 * K; x.beginPath(); x.moveTo(W / 2 - 3 * K, W / 2 - z); x.lineTo(W / 2 + 3 * K, W / 2 - a); x.stroke(); // la collure
   });
   draw();
 }
 function draw() {
-  if (!geo.length) return;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  geo.forEach((o, t) => {
-    const gain = t ? Math.sin(S.mix * Math.PI / 2) : Math.cos(S.mix * Math.PI / 2);
-    g.save(); g.globalAlpha = .4 + .6 * gain; g.beginPath(); if (t) { const e = o.bw * .68; rounded(g, o.x - e, o.y - e, o.w + 2 * e, o.h + 2 * e, o.r + e); } else { g.rect(0, 0, W, Hh); const b = geo[1], e = b.bw * .68; rounded(g, b.x - e, b.y - e, b.w + 2 * e, b.h + 2 * e, b.r + e); }
-    g.clip('evenodd'); g.drawImage(tapeCv, 0, 0, W, Hh); g.restore();
-    if (wpos[t] >= 0) { const [x, y, nx, ny] = at(t, wpos[t]), e = o.bw * .5; g.lineCap = 'butt'; for (const [w, al] of [[10, .25], [3, 1]]) { g.globalAlpha = al; g.lineWidth = w; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x - nx * e, y - ny * e); g.lineTo(x + nx * e, y + ny * e); g.stroke(); } }
-    [0, 1, 2, 3].filter(i => S.heads[i].on).sort((a, b) => (a === S.sel) - (b === S.sel)).forEach(i => {
-      const [x, y, nx, ny] = at(t, pos[i][t]), a = .3 + .7 * gain, e = o.bw * .62, k = o.bw / 34;
-      g.globalAlpha = a; g.lineCap = 'round';
-      if (playing && !S.freeze) { const dir = S.heads[i].rev ? 1 : -1; for (let j = 1; j < 9; j++) { const q = at(t, pos[i][t] + dir * j * .0055 * Math.min(1.6, S.heads[i].speed + .3)); g.globalAlpha = a * (.5 - j * .055); g.strokeStyle = COL[i]; g.lineWidth = 6 * k; g.beginPath(); g.moveTo(q[0] - q[2] * e * .7, q[1] - q[3] * e * .7); g.lineTo(q[0] + q[2] * e * .7, q[1] + q[3] * e * .7); g.stroke(); } g.globalAlpha = a; }
-      g.strokeStyle = COL[i]; for (const [lw, al] of [[34, .1], [27, .16], [21, .26]]) { g.globalAlpha = a * al; g.lineWidth = lw * k; g.beginPath(); g.moveTo(x - nx * e * .75, y - ny * e * .75); g.lineTo(x + nx * e * .75, y + ny * e * .75); g.stroke(); } g.globalAlpha = a;
-      g.strokeStyle = '#000'; g.lineWidth = 17 * k; g.beginPath(); g.moveTo(x - nx * e * .75, y - ny * e * .75); g.lineTo(x + nx * e * .75, y + ny * e * .75); g.stroke();
-      g.strokeStyle = COL[i]; g.lineWidth = 14 * k; g.stroke();
-      g.fillStyle = '#000'; g.font = '700 ' + 13 * k + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, x, y + .5);
+  if (!W) return;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineCap = 'round';
+  const arc = (r, u, v) => { g.beginPath(); g.arc(W / 2, W / 2, r, ang(u), ang(v)); };
+  discs.forEach(({ c }, t) => {
+    const gain = t ? Math.sin(S.mix * Math.PI / 2) : Math.cos(S.mix * Math.PI / 2), R = rings[t];
+    g.globalAlpha = .4 + .6 * gain; g.drawImage(c, 0, 0, W, W);
+    if (wpos[t] >= 0) { const [x, y] = at(R[3] - pitch / 2, wpos[t]), [X, Y] = at(R[0] + pitch / 2, wpos[t]); g.strokeStyle = '#fff'; for (const [w, a] of [[9, .25], [2.5, 1]]) { g.globalAlpha = a; g.lineWidth = w * K; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); } }
+    S.heads.forEach((h, i) => {
+      const r = R[i], u = pos[i][t], [x, y] = at(r, u), hand = held(i, t), a = (h.on ? .35 + .65 * gain : .3); g.strokeStyle = g.fillStyle = COL[i];
+      if (hand) { g.globalAlpha = .3; g.lineWidth = pitch * .9; arc(r, 0, 1); g.stroke(); }
+      else if (i === S.sel) { g.globalAlpha = .55 * a; g.lineWidth = 1.2 * K; for (const q of [-.46, .46]) { arc(r + q * pitch, 0, 1); g.stroke(); } }
+      if (h.on && playing && !S.freeze && !hand) { const L = Math.min(.09, .05 * h.speed + .02); for (const [k, al] of [[1, .22], [.55, .3], [.25, .4]]) { g.globalAlpha = a * al; g.lineWidth = 4.5 * K; if (h.rev) arc(r, u, u + L * k); else arc(r, u - L * k, u); g.stroke(); } } // la traînée
+      const dot = q => { g.beginPath(); g.arc(x, y, q * K, 0, 7); };
+      if (!h.on) { g.globalAlpha = .55; g.lineWidth = 1.5 * K; dot(4); g.stroke(); return; }
+      for (const [q, al] of [[13, .12], [10.5, .2]]) { g.globalAlpha = a * al; dot(hand ? q * 1.4 : q); g.fill(); }
+      g.globalAlpha = 1; g.fillStyle = '#000'; dot(hand ? 10.5 : 8.2); g.fill(); g.globalAlpha = a; g.fillStyle = COL[i]; dot(hand ? 9 : 6.8); g.fill();
+      g.globalAlpha = a * .9; g.fillStyle = '#fff'; dot(2.2); g.fill();
     });
-    g.globalAlpha = 1;
   });
+  g.globalAlpha = 1;
 }
 function frame() { draw(); if (playing) requestAnimationFrame(frame); }
 
-/* Glisser une tête sur la bande */
-function hit(px, py) {
-  let best = null, bd = 34;
-  [1, 0].forEach(t => S.heads.forEach((h, i) => { if (!h.on) return; const [x, y] = at(t, pos[i][t]), d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = { t, i }; } }));
+/* Faire tourner un cercle au doigt */
+const xy = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+function hit(px, py) { // le point le plus proche d'abord, sinon le cercle sous le doigt
+  const d0 = Math.hypot(px - W / 2, py - W / 2); if (d0 < rings[1][3] - pitch || d0 > rings[0][0] + pitch * 1.6) return null;
+  const gain = [Math.cos(S.mix * Math.PI / 2), Math.sin(S.mix * Math.PI / 2)]; let best = null, bd = 1e9;
+  for (const t of [0, 1]) S.heads.forEach((h, i) => {
+    if (held(i, t)) return; const r = rings[t][i], [x, y] = at(r, pos[i][t]), near = Math.hypot(px - x, py - y);
+    let d = h.on && near < 24 ? near * .5 - 14 : Math.abs(d0 - r); d += (h.on ? 0 : 7) + (gain[t] < .1 ? 5 : 0); if (d < bd) { bd = d; best = { t, i }; }
+  });
   return best;
 }
-const xy = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-const drags = new Map(); // un doigt, une tête
-function moveTo(k, px, py) {
-  const n = LUT / 4, a = lut[k.t]; let bu = 0, bd = 1e9; for (let i = 0; i < n; i += 4) { const x = px - a[i * 4], y = py - a[i * 4 + 1], d = x * x + y * y; if (d < bd) { bd = d; bu = i / n; } }
-  pos[k.i][k.t] = bu; send({ k: 'seek', h: k.i, t: k.t, u: bu }); draw();
-}
-cv.addEventListener('touchstart', e => { for (const f of e.changedTouches) if (hit(...xy(f))) { e.preventDefault(); return; } }, { passive: false });
-cv.addEventListener('pointerdown', e => { const k = hit(...xy(e)); if (!k) return; drags.set(e.pointerId, k); S.sel = k.i; try { cv.setPointerCapture(e.pointerId); } catch (x) {} refresh(); });
-cv.addEventListener('pointermove', e => { const k = drags.get(e.pointerId); if (k) moveTo(k, ...xy(e)); });
-for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { drags.delete(e.pointerId); });
+const turn = (px, py) => Math.atan2(py - W / 2, px - W / 2) / (2 * Math.PI);
+cv.addEventListener('pointerdown', e => {
+  const p = xy(e), k = hit(...p); if (!k) return; e.preventDefault(); k.a = turn(...p); drags.set(e.pointerId, k); S.sel = k.i;
+  try { cv.setPointerCapture(e.pointerId); } catch (x) {} send({ k: 'hold', h: k.i, t: k.t, on: true }); refresh();
+});
+cv.addEventListener('pointermove', e => {
+  const k = drags.get(e.pointerId); if (!k) return; const a = turn(...xy(e)); let d = a - k.a; if (d > .5) d -= 1; else if (d < -.5) d += 1; k.a = a;
+  pos[k.i][k.t] = (pos[k.i][k.t] + d + 1) % 1; send({ k: 'scrub', h: k.i, t: k.t, d }); if (!playing) draw();
+});
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { const k = drags.get(e.pointerId); if (!k) return; drags.delete(e.pointerId); send({ k: 'hold', h: k.i, t: k.t, on: false }); draw(); });
 addEventListener('keydown', e => { if (e.code === 'Space' && !/BUTTON|INPUT|AUDIO/.test(e.target.tagName)) { e.preventDefault(); play(!playing); } });
 
 /* Mesure cachée : cinq appuis rapides sur le titre. Dit si le téléphone a de la marge, sans rien ajouter à l'écran. */

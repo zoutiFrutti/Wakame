@@ -72,9 +72,16 @@ function pure(seconds, during, params = {}, sec = 1) {
 const steps = (o, a, b) => { let m = 0; for (let i = Math.floor(a * SR) + 1; i < b * SR; i++) m = Math.max(m, Math.abs(o[i] - o[i - 1])); return m; };
 const level = (o, a, b) => { let s = 0; const i0 = Math.floor(a * SR), i1 = Math.floor(b * SR); for (let i = i0; i < i1; i++) s += o[i] * o[i]; return Math.sqrt(s / (i1 - i0)); };
 
-test('tête déplacée au doigt : pas de clic', () => {
-  let n = 0; const { out } = pure(3, (e, t) => { if (t > 1.5 && t < 2.5 && ++n % 6 === 0) e.msg({ k: 'seek', h: 0, t: 0, u: (n * 0.0137) % 1 }); });
-  assert.ok(steps(out, 1.4, 2.7) < steps(out, 1, 1.4) * 2.5, 'saut ' + steps(out, 1.4, 2.7).toFixed(3) + ' contre ' + steps(out, 1, 1.4).toFixed(3));
+test('cercle tourné à la main : pas de clic, et la tête arrive où la main l\'emmène', () => {
+  let n = 0, a = 0, z = 0; const last = got => got.filter(m => m.k === 'pos').at(-1).p[0][0];
+  const { out, got } = pure(3.5, (e, t) => {
+    if (t > 1.5 && !a) { a = 1; e.msg({ k: 'hold', h: 0, t: 0, on: true }); }
+    if (a && t < 2.3 && ++n % 3 === 0) e.msg({ k: 'scrub', h: 0, t: 0, d: t < 1.9 ? 0.008 : -0.008 });
+    if (t > 2.8 && !z) { z = 1; e.msg({ k: 'hold', h: 0, t: 0, on: false }); }
+  });
+  assert.ok(steps(out, 1.4, 3.2) < steps(out, 1, 1.4) * 2.5, 'saut ' + steps(out, 1.4, 3.2).toFixed(3) + ' contre ' + steps(out, 1, 1.4).toFixed(3));
+  assert.ok(level(out, 2.6, 2.8) < level(out, 1, 1.4) * 0.05, 'main immobile : le son doit s\'arrêter'); assert.ok(level(out, 3.1, 3.4) > level(out, 1, 1.4) * 0.8, 'main levée : le son doit repartir');
+  assert.ok(last(got) >= 0 && last(got) < 1);
 });
 
 test('panoramique brusque : pas de clic', () => {

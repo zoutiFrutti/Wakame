@@ -135,12 +135,26 @@ def capture_puis_wav(b):
     w = wave.open(io.BytesIO(b''.join(base64.b64decode(x) for x in b.js('morceaux')))); ok(w.getnchannels() == 2 and 1 < w.getnframes() / w.getframerate() < 3, str(w.getparams()))
     ok(max(abs(x[0]) for x in struct.iter_unpack('<h', w.readframes(w.getnframes()))) > 300, 'capture muette'); b.clic('#back'); b.att(700); ok('Capture' in b.nom(), b.nom())
 
-def deux_doigts_sur_deux_tetes(b):
-    r = b.js('''() => { const c = document.querySelector('#cv'), z = c.getBoundingClientRect(), ev = (t, id, x, y) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: z.left + x, clientY: z.top + y, bubbles: true }));
-      const k = z.width / 360, a = wakame.infos().tetes; const [p, q] = [a[0][0], a[1][0]];
-      ev('pointerdown', 11, p[0], p[1]); ev('pointerdown', 12, q[0], q[1]); ev('pointermove', 11, 30 * k, z.height * .45); ev('pointermove', 12, z.width * .4, z.height - 30 * k); ev('pointerup', 11, 0, 0); ev('pointerup', 12, 0, 0);
-      const f = wakame.infos().tetes; return [Math.hypot(f[0][0][0] - 30 * k, f[0][0][1] - z.height * .45), Math.hypot(f[1][0][0] - z.width * .4, f[1][0][1] - z.height + 30 * k)]; }''')
-    ok(max(r) < 12, 'une des deux têtes ne suit pas son doigt : ' + str(r))
+DOIGT = '''const c = document.querySelector('#cv'), z = c.getBoundingClientRect(), C = z.width / 2, ev = (t, id, x, y) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: z.left + x, clientY: z.top + y, bubbles: true, cancelable: true }));
+  const tourne = (id, p, tours) => { const r = Math.hypot(p[0] - C, p[1] - C), a = Math.atan2(p[1] - C, p[0] - C); ev('pointerdown', id, ...p); for (let i = 1; i <= 20; i++) { const b = a + tours * 2 * Math.PI * i / 20; ev('pointermove', id, C + Math.cos(b) * r, C + Math.sin(b) * r); } };
+  const ecart = (a, b, d) => { const e = Math.abs(((b - a - d) % 1 + 1.5) % 1 - .5); return e; };'''
+
+def cercles_au_doigt(b):
+    r = b.js('() => { ' + DOIGT + ''' const a = wakame.infos(), t0 = a.tours.map(x => [...x]);
+      tourne(11, a.tetes[0][0], .3); tourne(12, a.tetes[1][1], -.2); ev('pointerup', 11, 0, 0); ev('pointerup', 12, 0, 0);
+      const f = wakame.infos().tours; return [ecart(t0[0][0], f[0][0], .3), ecart(t0[1][1], f[1][1], -.2), ecart(t0[0][1], f[0][1], 0), ecart(t0[2][0], f[2][0], 0)]; }''')
+    ok(max(r) < .01, "deux doigts, deux cercles : un cercle n'a pas suivi, ou un autre a bougé : " + str(r))
+
+def cercle_tenu_pendant_la_lecture(b):
+    b.p.click('#play'); b.att(900)
+    b.js('() => { ' + DOIGT + ''' window.fin = () => ev('pointerup', 11, 0, 0); const a = wakame.infos(); tourne(11, a.tetes[0][0], -.25); window.ou = wakame.infos().tours[0][0]; }''')
+    b.att(700); ok(b.js('Math.abs(wakame.infos().tours[0][0] - ou)') < 1e-6, "le cercle s'échappe sous le doigt"); b.js('fin()'); b.att(150)
+    d = b.js('(((wakame.infos().tours[0][0] - ou) % 1) + 1.5) % 1 - .5'); ok(abs(d) < .06, f'la tête saute au relâchement : {d:.3f} tour'); b.att(700)
+    ok(b.js('(((wakame.infos().tours[0][0] - ou) % 1) + 1) % 1') > .05, 'le cercle ne repart pas')
+
+def chaque_cercle_est_attrapable(b):
+    r = b.js('() => { ' + DOIGT + ''' const faux = []; for (const t of [0, 1]) for (const i of [0, 1, 2]) { const a = wakame.infos(), avant = a.tours.map(x => [...x]); tourne(20, a.tetes[i][t], .1); ev('pointerup', 20, 0, 0); if (ecart(avant[i][t], wakame.infos().tours[i][t], .1) > .01) faux.push('tête ' + (i + 1) + ' bande ' + 'AB'[t]); } return faux.join(', '); }''')
+    ok(r == '', 'pas attrapable : ' + r)
 
 def deux_gestes_en_meme_temps(b):
     b.clic('#play'); b.att(500); b.clic('#gest')
