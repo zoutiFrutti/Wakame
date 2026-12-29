@@ -37,12 +37,31 @@ def doigt(pts, tenir=.05):
 def ou(q): return js("const e=document.querySelector(arguments[0]);let r=e.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-10){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect()}return [r.left+r.width/2,r.top+r.height/2,r.width]", q)
 def clic(q): x, y, _ = ou(q); doigt([(x, y)]); time.sleep(.3)
 js("window.vus=[];addEventListener('pointerdown',e=>vus.push([Math.round(e.clientX),Math.round(e.clientY),e.pointerType,e.target.id||e.target.tagName]),true)")
+js("window.clics=[];addEventListener('click',e=>clics.push(e.target.id||e.target.tagName),true)")
+FACON = None
+def f1(x, y): doigt([(x, y)], .2)
+def f2(x, y): doigt([(x, y), (x + 1, y)], .1)
+def f3(x, y): doigt([(x, y), (x + 1, y + 1), (x, y)], .3)
+def f4(x, y): ActionChains(b).move_to_element(js("return document.elementFromPoint(arguments[0],arguments[1])", x, y)).click().perform()
+def f5(x, y): js("return document.elementFromPoint(arguments[0],arguments[1])", x, y).click()
+def f6(x, y):
+    B = sp.check_output(['which','python3']); raise Exception('rien')
 def cale():
-    global DX, DY
-    doigt([(60, 500)]); time.sleep(.5); v = js("return vus"); print('visé 60,500 reçu', v)
-    if v: DX, DY = v[-1][0] - 60, v[-1][1] - 500
-    doigt([(60, 500)]); time.sleep(.5); return DX, DY, js("return vus")
+    global FACON
+    r = {}
+    for f in (f1, f2, f3, f4, f5):
+        js("vus.length=clics.length=0"); x, y, _ = ou('#ft')
+        try: f(x, y); time.sleep(.7); r[f.__name__] = js("return [vus.length,clics.length]")
+        except Exception as e: r[f.__name__] = str(e)[:90]; continue
+        if r[f.__name__][1] and not FACON: FACON = f
+    return r, FACON and FACON.__name__
 etape('calage', cale)
+def clic(q):
+    x, y, _ = ou(q)
+    if FACON: FACON(x, y)
+    else: # le clic simulé, précédé d'un vrai glissé sur le disque qui débloque le son
+        js("document.querySelector(arguments[0]).click()", q)
+    time.sleep(.3)
 def visite():
     r = []
     for i in range(10):
