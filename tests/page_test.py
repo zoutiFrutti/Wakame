@@ -11,6 +11,7 @@ ICI = Path(__file__).resolve().parent
 PAGE = Path(os.environ.get('PAGE', ICI.parent / 'app/src/main/assets/index.html'))
 URL = 'https://appassets.androidplatform.net/index.html'
 FAUX = '''
+try { localStorage.setItem('wakameNotice', '1'); } catch (e) {}
 window.log = []; window.pistes = []; window.micDelai = 0; window.morceaux = [];
 window.WakameApp = { playing(b) { log.push('playing ' + b); }, saveBegin() { morceaux = []; return true; }, saveChunk(b) { morceaux.push(b); return true; },
   saveEnd(n) { log.push('save ' + n); setTimeout(() => wakame.saved(true), 30); return true; } };
@@ -168,10 +169,31 @@ def mesure_cachee(b):
 def lecteur_ecran(b):
     ok(b.p.get_attribute('#speed', 'aria-valuetext') == '×1,00', 'curseur lu en valeur brute'); ok('Tête 1' in (b.p.get_attribute('#h0', 'aria-label') or ''), 'tête sans nom')
 
+NEUF = "localStorage.removeItem('wakameNotice')"
+def notice_au_premier_lancement(b):
+    ok(not b.p.is_visible('#fiche'), 'la notice revient alors qu\'elle est déjà lue')
+    for w, h in ((360, 650), (320, 540), (740, 340)):
+        b.p.set_viewport_size({'width': w, 'height': h}); b.rouvre(NEUF); b.p.set_viewport_size({'width': w, 'height': h}); b.p.wait_for_selector('#fiche', state='visible', timeout=6000); n = 0
+        while b.p.is_visible('#fiche'):
+            b.att(700); r = b.js("""() => { const f = fiche.getBoundingClientRect(), t = trou.getBoundingClientRect(), s = fsui.getBoundingClientRect(); return [s.top >= f.top && s.bottom <= innerHeight, trou.className === 'rien' || (t.top > -12 && (t.top + 60 < f.top || t.right < f.left + 12)), document.documentElement.scrollWidth <= innerWidth]; }""")
+            ok(all(r), f'étape {n} en {w}x{h}, bouton visible, cible visible, pas de débordement : {r}'); b.p.click('#fsui'); n += 1; ok(n < 20, 'la notice ne finit pas')
+        ok(n == 10 and b.js("localStorage.getItem('wakameNotice')") == '1', f'{n} étapes, ou lecture pas retenue')
+    b.p.click('#help'); ok(b.p.is_visible('#fiche'), 'le « ? » ne rouvre pas la notice'); b.p.click('#fno'); ok(not b.p.is_visible('#fiche'), 'Passer ne ferme pas')
+
+def notice_se_joue_sur_le_vrai_ecran(b):
+    b.p.set_viewport_size({'width': 360, 'height': 650}); b.p.click('#help'); b.p.click('#fsui'); b.att(600); ok(b.p.inner_text('#fok') == '', 'déjà validé sans rien faire')
+    b.p.click('#play'); b.att(500); ok('tourne' in b.p.inner_text('#fok'), 'la lecture n\'est pas vue'); b.p.click('#fsui'); b.att(800)
+    q = b.p.locator('#cv').bounding_box(); x, y = q['x'] + q['width'] / 2, q['y'] + q['height'] / 2; R = b.js('wakame.infos().tetes[0][0]')
+    R = math.hypot(R[0] - q['width'] / 2, R[1] - q['height'] / 2)
+    b.p.mouse.move(x + R, y); b.p.mouse.down(); [b.p.mouse.move(x + R * math.cos(a / 10), y - R * math.sin(a / 10)) for a in range(1, 10)]; b.p.mouse.up(); ok(b.p.inner_text('#fok') != '', 'le cercle tourné n\'est pas vu')
+    b.p.click('#fsui'); b.att(800); b.js("mix.value = .8; mix.dispatchEvent(new Event('input'))"); ok(b.p.inner_text('#fok') != '', 'le fondu n\'est pas vu')
+    b.p.click('#fsui'); b.att(800); b.appuie(); b.att(1200); b.lache(); b.att(700); ok(b.p.inner_text('#fok') != '' and 'Rafale' in b.nom(), 'la rafale n\'est pas vue : ' + b.dit())
+
 def grands_caracteres(b):
     b.js("document.querySelectorAll('style').forEach(s => { s.textContent = s.textContent.replace(/(font-size:|font:(?:500 )?)(\\d+)px/g, (m, a, n) => a + n * 1.5 + 'px'); })"); b.att(300)
     ok(b.js('document.documentElement.scrollWidth') <= 360, 'la page déborde en largeur')
     ok(b.js("[...document.querySelectorAll('button')].filter(x => x.offsetWidth && (x.scrollWidth > x.clientWidth + 1 || x.getBoundingClientRect().right > 360)).map(x => x.id || x.textContent).join()") == '', 'boutons coupés')
+    b.p.click('#help'); [(b.att(120), ok(b.js("fsui.getBoundingClientRect().bottom <= innerHeight && fiche.scrollWidth <= fiche.clientWidth"), 'notice coupée'), b.p.click('#fsui')) for _ in range(10)]
     ok(b.js("[...document.querySelectorAll('.sl span')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent).join()") == '', 'noms de réglages coupés')
 
 TESTS = [f for f in list(globals().values()) if callable(f) and getattr(f, '__code__', None) and f.__code__.co_varnames[:1] == ('b',) and f.__code__.co_argcount == 1]

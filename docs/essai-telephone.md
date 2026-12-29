@@ -7,6 +7,10 @@ Environ 20 minutes, plus une heure à laisser tourner. Note juste ce qui cloche.
 Tape cinq fois vite sur le titre « Wakame ». Une phrase s'affiche sous le vinyle : recopie-la.
 Au-dessus de 3 fois le temps réel, c'est large. En dessous de 1,6, c'est trop juste.
 
+## 1 bis. La notice
+
+Elle s'ouvre au premier lancement. Fais chaque geste demandé : un message vert doit confirmer. Est-ce que tout est clair sans explication ? Le « ? » dans le coin du disque la rouvre.
+
 ## 2. Le vinyle
 
 - Lance la lecture, tourne un cercle en avant, puis en arrière. Le son doit suivre ta main, sans clic.

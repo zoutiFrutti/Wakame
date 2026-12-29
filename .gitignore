@@ -10,3 +10,4 @@ local.properties
 *.jks
 *.keystore
 !signing/test.keystore
+__pycache__/
