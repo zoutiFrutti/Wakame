@@ -55,36 +55,33 @@ def cale():
         except Exception as e: r[f.__name__] = str(e)[:90]; continue
         if r[f.__name__][1] and not FACON: FACON = f
     return r, FACON and FACON.__name__
-etape('calage', cale)
-def clic(q):
-    x, y, _ = ou(q)
-    if FACON: FACON(x, y)
-    else: # le clic simulé, précédé d'un vrai glissé sur le disque qui débloque le son
-        js("document.querySelector(arguments[0]).click()", q)
-    time.sleep(.3)
-def visite():
-    r = []
-    for i in range(10):
-        r.append(js("const f=fiche.getBoundingClientRect(),t=trou.getBoundingClientRect();return [ft.textContent,Math.round(t.top),Math.round(t.bottom),Math.round(f.top),Math.round(f.bottom)]")); clic('#fsui'); time.sleep(.8)
-        if i in (1, 3): photo(f'2-visite{i}')
-    return r, js("return fiche.hidden")
-etape('visite', visite)
-etape('lecture', lambda: (clic('#play'), time.sleep(2), js("return [wakame.infos().moteur, wakame.infos().worklet, JSON.stringify(wakame.infos().tours)]"))[-1])
-etape('ça avance', lambda: (time.sleep(1), js("return JSON.stringify(wakame.infos().tours)"))[-1]); photo('3-lecture')
-def scratch():
-    clic('#play'); time.sleep(1); M = __import__('math'); x, y, w = ou('#cv'); t = js("return wakame.infos().tetes[0][0]"); R = w*.4555; u0 = M.atan2(t[1]-w/2, t[0]-w/2); a = js("return JSON.stringify(wakame.infos().tours[0][0])")
-    doigt([(x+R*M.cos(u0+k/8), y+R*M.sin(u0+k/8)) for k in range(9)], .1); time.sleep(.3); r = a, js("return JSON.stringify(wakame.infos().tours[0][0])"), js("return vus.slice(-1)")
-    doigt([(x+R*M.cos(2), y+R*M.sin(2))], 1.5); photo('3b-appui-long'); clic('#play'); return r, js("return String(getSelection())")
-etape('cercle au doigt', scratch)
-etape('capture', lambda: (clic('#cap'), time.sleep(2.5), clic('#cap'), time.sleep(1), js("return [take.hidden === false, document.getElementById('take').hidden, au.duration, au.error && au.error.code]"))[-1])
-etape('partage possible', lambda: js("const f=new File([new Uint8Array(100)],'a.wav',{type:'audio/wav'});return navigator.canShare&&navigator.canShare({files:[f]})"))
-etape('mesure', lambda: (js("for(let i=0;i<5;i++)document.querySelector('h1').click()"), time.sleep(6), js("return document.getElementById('say').textContent"))[-1])
-def micro():
-    clic('#mic'); time.sleep(5); photo('4-micro'); a = js("return [mic.textContent, document.getElementById('say').textContent, navigator.audioSession&&navigator.audioSession.type]"); clic('#mic'); time.sleep(1.5); return a, js("return [document.getElementById('tname').textContent, navigator.audioSession&&navigator.audioSession.type, wakame.infos().moteur]")
-etape('micro', micro)
+def temoin():
+    b.get('http://localhost:8123/temoin.html'); time.sleep(2); r = {}
+    for n, f in (('tenu .2', lambda: doigt([(350, 400)], .2)), ('petit glisse', lambda: doigt([(350, 400), (351, 400)], .1)), ('selenium', lambda: b.find_element(By.ID, 'b').click())):
+        js("n.length=0")
+        try: f()
+        except Exception as e: r[n] = str(e)[:80]; continue
+        time.sleep(2.5); r[n] = js("return n.map(x=>x.join(' ')).join(', ')")
+    return r
+def wakame():
+    b.get('http://localhost:8123/'); time.sleep(4); js("window.vus=[];window.fautes=[];addEventListener('error',e=>fautes.push(e.message));addEventListener('unhandledrejection',e=>fautes.push('promesse '+e.reason));for(const t of ['pointerdown','pointerup','pointercancel','click'])addEventListener(t,e=>vus.push(t+' '+(e.target.id||e.target.tagName)),true)")
+    r = {}
+    for n, f in (('tenu .2', lambda x, y: doigt([(x, y)], .2)), ('petit glisse', lambda x, y: doigt([(x, y), (x + 1, y)], .1))):
+        js("vus.length=0"); f(*ou('#fsui')[:2]); time.sleep(2.5); r[n] = js("return [vus.join(', '), document.getElementById('ft').textContent]")
+    js("fno.click()"); return r
+def tourne():
+    x, y, w = ou('#cv'); M = __import__('math'); R = w*.4555; doigt([(x+R*M.cos(k/8), y+R*M.sin(k/8)) for k in range(5)], .1)
+J = lambda q: js("document.querySelector(arguments[0]).click()", q)
+def son():
+    tourne(); J('#play'); time.sleep(2.5); a = js("return [wakame.infos().moteur, wakame.infos().worklet, JSON.stringify(wakame.infos().tours)]"); time.sleep(1); return a, js("return JSON.stringify(wakame.infos().tours)")
+def capture():
+    J('#cap'); time.sleep(2.5); J('#cap'); time.sleep(1.5); return js("return [document.getElementById('take').hidden, au.duration, au.error && au.error.code, document.getElementById('save').offsetWidth]")
+def mic():
+    tourne(); J('#mic'); time.sleep(4); photo('4-micro'); a = js("return [document.getElementById('mic').textContent, document.getElementById('say').textContent, navigator.audioSession.type]"); J('#mic'); time.sleep(2); return a, js("return [document.getElementById('tname').textContent, navigator.audioSession.type, wakame.infos().moteur]")
+def graver():
+    J('#gA'); time.sleep(7); return js("return document.getElementById('turns').textContent")
+etape('temoin', temoin); etape('wakame', wakame); etape('son', son); photo('3-lecture'); etape('graver', graver); etape('capture', capture); etape('micro', mic); etape('fautes', lambda: js("return fautes"))
 def horsligne():
-    r = b.execute_async_script("const k=arguments[0];navigator.serviceWorker.getRegistration().then(async r=>k([!!r,r&&r.active&&r.active.state,await caches.keys()]))"); sp.run(['pkill','-f','http.server 8123']); time.sleep(1); b.get('http://localhost:8123/'); time.sleep(3); clic('#play'); time.sleep(1.5); return r, js("return [document.title, wakame.infos().moteur, document.getElementById('tname').textContent, fiche.hidden]")
-etape('rafale', lambda: (doigt([ou('#burst')[:2]], 1.2), time.sleep(4), doigt([ou('#burst')[:2]], 1.5), time.sleep(2), js("return [document.getElementById('tname').textContent, document.getElementById('say').textContent, wakame.infos().moteur]"))[-1]); photo('4b-rafale')
-etape('fautes', lambda: js("return fautes"))
+    r = b.execute_async_script("const k=arguments[0];navigator.serviceWorker.getRegistration().then(async r=>k([!!r,r&&r.active&&r.active.state,await caches.keys()]))"); sp.run(['pkill','-f','http.server 8123']); time.sleep(1); b.get('http://localhost:8123/'); time.sleep(3); tourne(); J('#play'); time.sleep(2); return r, js("return [document.title, wakame.infos().moteur, document.getElementById('tname').textContent, fiche.hidden]")
 etape('hors ligne', horsligne); photo('5-horsligne')
 b.quit()
