@@ -9,6 +9,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -16,6 +17,7 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Base64
 import android.view.WindowInsets
 import android.view.WindowManager
@@ -46,6 +48,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var audio: AudioManager
 
+    private var lastCrash = 0L
     private var micRequest: PermissionRequest? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val takeFile: File by lazy { File(cacheDir, "capture.wav") }
@@ -96,8 +99,8 @@ class MainActivity : Activity() {
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = false
-            textZoom = 100
         }
+        fitText(resources.configuration)
         web.webViewClient = Pages()
         web.webChromeClient = Asks()
         web.addJavascriptInterface(Bridge(), "WakameApp")
@@ -105,12 +108,22 @@ class MainActivity : Activity() {
         web.loadUrl(HOME)
     }
 
+    /** Suit la taille de texte du téléphone, jusqu'à 150 % : au-delà les boutons ne tiennent plus. */
+    private fun fitText(config: Configuration) {
+        web.settings.textZoom = (config.fontScale * 100).toInt().coerceIn(85, 150)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        fitText(newConfig)
+    }
+
     private fun js(code: String) = web.evaluateJavascript(code, null)
 
     private fun pausePage() = js("window.wakame && window.wakame.pause()")
 
     override fun onStop() {
-        // V0.1 : pas de lecture en arrière-plan, donc ni micro ni son une fois l'appli quittée.
+        // Pas de lecture en arrière-plan : la page ferme le micro, garde l'usure et coupe le moteur.
         pausePage()
         super.onStop()
     }
@@ -146,7 +159,15 @@ class MainActivity : Activity() {
             // Le moteur de la page est tombé (mémoire pleine) : on repart, les réglages sont sauvés.
             root.removeView(web)
             web.destroy()
+            micRequest = null
+            fileCallback = null
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            audio.abandonAudioFocusRequest(focus)
+            val now = SystemClock.elapsedRealtime()
+            val again = lastCrash != 0L && now - lastCrash < 15_000
+            lastCrash = now
             openPage()
+            if (again) finish() // deux chutes de suite : on n'insiste pas en boucle
             return true
         }
     }
@@ -212,7 +233,12 @@ class MainActivity : Activity() {
                 fileCallback?.onReceiveValue(if (uri == null) null else arrayOf(uri))
                 fileCallback = null
             }
-            ASK_SAVE -> if (uri == null) js("window.wakame.saved(null)") else copyTake(uri)
+            ASK_SAVE -> if (uri == null) {
+                takeFile.delete()
+                js("window.wakame.saved(null)")
+            } else {
+                copyTake(uri)
+            }
         }
     }
 
