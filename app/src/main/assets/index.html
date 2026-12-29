@@ -19,7 +19,7 @@ h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;color:#ffe9e9;text-s
 h2{font-size:18px;margin:0;font-weight:700}
 button,.file{font:500 15px/1.2 system-ui,sans-serif;color:var(--ink);background:#000;border:1.5px solid #3c3c46;border-radius:22px;min-height:44px;padding:10px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
 button[aria-pressed=true],button[aria-selected=true]{color:var(--c);border-color:var(--c);box-shadow:0 0 14px -2px var(--c),inset 0 0 12px -4px var(--c)}
-button:disabled{opacity:.4}
+button,.file{transition:transform .12s,color .2s,border-color .2s,box-shadow .2s}button:active,.file:active{transform:scale(.95)}button:disabled{opacity:.4}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top{justify-content:space-between;margin-bottom:12px}
 p{margin:10px 0 0;color:var(--dim);font-size:14px}
@@ -31,14 +31,26 @@ p{margin:10px 0 0;color:var(--dim);font-size:14px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:pan-y;cursor:pointer;filter:drop-shadow(0 0 5px var(--c));--c:var(--acc);--a:0%;--p:50%}
 input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,rgb(255 255 255/.14) var(--a),var(--c) var(--a) var(--p),rgb(255 255 255/.14) var(--p))}
 input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,rgb(255 255 255/.14) var(--a),var(--c) var(--a) var(--p),rgb(255 255 255/.14) var(--p))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10.5px;border-radius:50%;background:#000;border:3px solid var(--c)}
-input[type=range]::-moz-range-thumb{box-sizing:border-box;width:26px;height:26px;border-radius:50%;background:#000;border:3px solid var(--c)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11.5px;border-radius:50%;background:radial-gradient(circle,#fff 2.3px,var(--c) 3px 8.4px,#000 9.2px);border:1.5px solid var(--c)}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#fff 2.3px,var(--c) 3px 8.4px,#000 9.2px);border:1.5px solid var(--c)}
+input[type=range]:disabled{opacity:.35;filter:none}
 @media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}header{grid-column:1/-1}.deck{position:sticky;top:12px}.side{display:grid;gap:14px}}
 @media(max-width:859px){.side{display:contents}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<style>
+#intro{position:fixed;inset:0;z-index:9;background:#000;display:grid;place-items:center;pointer-events:none;transition:opacity .45s,transform .45s}
+#intro svg{width:min(62vw,300px);overflow:visible}
+#intro path,#intro circle{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+#intro .a{stroke:#ff3b3b;filter:drop-shadow(0 0 3px #ff3b3b)}#intro .b{stroke:#a81dff;filter:drop-shadow(0 0 3px #a81dff)}#intro .n{stroke:#ffe6f2;stroke-width:1.1}#intro .a.r{fill:#000}
+#intro.go path,#intro.go circle{animation:trait .55s ease-out forwards}#intro.go .r{animation:trait .3s .45s ease-out forwards}#intro.go .f{animation:trait .5s .65s ease-out forwards}
+#intro.out{opacity:0;transform:scale(1.15)}
+@keyframes trait{from{opacity:1}to{opacity:1;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+</style>
+<div id="intro" aria-hidden="true"><svg viewBox="22 27 66 55"><g transform="translate(54 54) scale(.9) translate(-53.5 -53.5)"><path pathLength="1" class="a" stroke-width="4.6" d="M25.0 35.5C25.6 38.1 27.2 46.0 28.6 51.0C30.0 56.0 31.8 62.1 33.2 65.5C34.6 68.9 35.7 71.2 37.0 71.5C38.3 71.8 39.7 70.0 41.0 67.5C42.3 65.0 43.4 59.5 44.6 56.5C45.8 53.5 46.9 50.1 48.0 49.5C49.1 48.9 50.2 50.8 51.4 53.0C52.6 55.2 54.0 60.3 55.4 63.0C56.8 65.7 58.8 68.0 59.5 69.0"/><path pathLength="1" class="n " d="M25.0 35.5C25.6 38.1 27.2 46.0 28.6 51.0C30.0 56.0 31.8 62.1 33.2 65.5C34.6 68.9 35.7 71.2 37.0 71.5C38.3 71.8 39.7 70.0 41.0 67.5C42.3 65.0 43.4 59.5 44.6 56.5C45.8 53.5 46.9 50.1 48.0 49.5C49.1 48.9 50.2 50.8 51.4 53.0C52.6 55.2 54.0 60.3 55.4 63.0C56.8 65.7 58.8 68.0 59.5 69.0"/><path pathLength="1" class="b f" stroke-width="4.6" d="M63.6 68.0C63.8 67.7 64.3 67.0 64.7 66.5C65.1 66.0 65.6 65.5 66.0 65.0C66.4 64.6 66.9 64.1 67.2 63.6C67.5 63.0 67.7 62.5 67.8 61.8C67.8 61.2 67.7 60.5 67.5 59.7C67.3 59.0 66.9 58.1 66.6 57.3C66.3 56.6 65.8 55.7 65.7 55.0C65.6 54.2 65.8 53.6 66.1 53.1C66.4 52.5 66.9 52.1 67.6 51.7C68.2 51.3 69.1 51.1 69.9 50.8C70.8 50.5 71.8 50.3 72.7 50.0C73.5 49.8 74.4 49.5 75.0 49.2C75.6 48.8 76.2 48.4 76.5 47.8C76.8 47.3 76.9 46.7 76.8 46.0C76.8 45.3 76.5 44.5 76.2 43.6C75.9 42.8 75.4 41.9 75.1 41.1C74.8 40.2 74.4 39.4 74.2 38.6C74.0 37.8 73.9 37.1 74.1 36.5C74.2 35.9 74.6 35.4 75.1 34.9C75.6 34.5 76.4 34.2 77.1 33.9C77.9 33.6 78.9 33.4 79.8 33.2C80.7 32.9 82.0 32.6 82.4 32.4"/><path pathLength="1" class="n f" d="M63.6 68.0C63.8 67.7 64.3 67.0 64.7 66.5C65.1 66.0 65.6 65.5 66.0 65.0C66.4 64.6 66.9 64.1 67.2 63.6C67.5 63.0 67.7 62.5 67.8 61.8C67.8 61.2 67.7 60.5 67.5 59.7C67.3 59.0 66.9 58.1 66.6 57.3C66.3 56.6 65.8 55.7 65.7 55.0C65.6 54.2 65.8 53.6 66.1 53.1C66.4 52.5 66.9 52.1 67.6 51.7C68.2 51.3 69.1 51.1 69.9 50.8C70.8 50.5 71.8 50.3 72.7 50.0C73.5 49.8 74.4 49.5 75.0 49.2C75.6 48.8 76.2 48.4 76.5 47.8C76.8 47.3 76.9 46.7 76.8 46.0C76.8 45.3 76.5 44.5 76.2 43.6C75.9 42.8 75.4 41.9 75.1 41.1C74.8 40.2 74.4 39.4 74.2 38.6C74.0 37.8 73.9 37.1 74.1 36.5C74.2 35.9 74.6 35.4 75.1 34.9C75.6 34.5 76.4 34.2 77.1 33.9C77.9 33.6 78.9 33.4 79.8 33.2C80.7 32.9 82.0 32.6 82.4 32.4"/><path pathLength="1" class="b f" stroke-width="3.6" d="M61.0 67.0C61.0 66.8 61.1 66.1 61.1 65.6C61.2 65.1 61.4 64.7 61.5 64.2C61.7 63.7 61.8 63.3 61.9 62.8C62.1 62.3 62.2 61.9 62.2 61.4C62.2 60.9 62.2 60.5 62.0 60.0C61.9 59.6 61.7 59.2 61.4 58.7C61.1 58.3 60.6 57.8 60.3 57.4C59.9 56.9 59.4 56.5 59.0 56.0C58.7 55.6 58.3 55.1 58.1 54.7C57.9 54.2 57.7 53.7 57.7 53.2C57.6 52.8 57.6 52.2 57.8 51.7C57.9 51.3 58.2 50.8 58.5 50.4C58.8 49.9 59.3 49.5 59.7 49.0C60.1 48.6 60.6 48.2 61.1 47.8C61.5 47.4 62.0 47.1 62.4 46.7C62.8 46.3 63.2 45.9 63.5 45.5C63.8 45.1 64.0 44.7 64.1 44.3C64.3 43.8 64.3 43.4 64.3 42.9C64.2 42.4 64.1 41.9 63.9 41.4C63.7 40.9 63.4 40.4 63.1 39.9C62.9 39.3 62.5 38.8 62.3 38.2C62.0 37.7 61.6 36.9 61.4 36.7"/><path pathLength="1" class="n f" d="M61.0 67.0C61.0 66.8 61.1 66.1 61.1 65.6C61.2 65.1 61.4 64.7 61.5 64.2C61.7 63.7 61.8 63.3 61.9 62.8C62.1 62.3 62.2 61.9 62.2 61.4C62.2 60.9 62.2 60.5 62.0 60.0C61.9 59.6 61.7 59.2 61.4 58.7C61.1 58.3 60.6 57.8 60.3 57.4C59.9 56.9 59.4 56.5 59.0 56.0C58.7 55.6 58.3 55.1 58.1 54.7C57.9 54.2 57.7 53.7 57.7 53.2C57.6 52.8 57.6 52.2 57.8 51.7C57.9 51.3 58.2 50.8 58.5 50.4C58.8 49.9 59.3 49.5 59.7 49.0C60.1 48.6 60.6 48.2 61.1 47.8C61.5 47.4 62.0 47.1 62.4 46.7C62.8 46.3 63.2 45.9 63.5 45.5C63.8 45.1 64.0 44.7 64.1 44.3C64.3 43.8 64.3 43.4 64.3 42.9C64.2 42.4 64.1 41.9 63.9 41.4C63.7 40.9 63.4 40.4 63.1 39.9C62.9 39.3 62.5 38.8 62.3 38.2C62.0 37.7 61.6 36.9 61.4 36.7"/><circle pathLength="1" class="a r" stroke-width="3.1" cx="61.8" cy="69.6" r="5.7"/><circle pathLength="1" class="n r" cx="61.8" cy="69.6" r="5.7"/></g></svg></div>
 <main>
 
 <style>
@@ -134,7 +146,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border
 function makeEngine(sr, post) {
   const TAU = Math.PI * 2;
   let P = null, playing = false, tick = 0;
-  let wowA = 0, wowB = 0, capLeft = 0, recLeft = 0, recOut = false, noInp = 0, still = false, posN = 0;
+  let wowA = 0, wowB = 0, capLeft = 0, recLeft = 0, recOut = false, noInp = 0, still = false, posN = 0, lv = 0;
   // Ce qui bouge à chaque échantillon est recopié en local le temps d'un bloc : bien plus rapide
   const st = { gate: 0, frozen: 0, duck: 1, calm: 1, xa: 1, xb: 0, vol: 0.8, wob: 1, shP: 0, shHp: 0, revM: 0, cL: 0, cR: 0 };
   const V = new Float64Array(4); // sorties de read (0, 1) et de voice (2, 3)
@@ -361,7 +373,7 @@ function makeEngine(sr, post) {
       }
       wl *= wet; wr *= wet; revM = (wl + wr) * 0.5;
       const out = vol * duck * calm * 1.3; l = (l * dry + wl) * out; r = (r * dry + wr) * out;
-      const top = Math.max(Math.abs(l), Math.abs(r)); if (top > pre) pre = top;
+      const top = Math.max(Math.abs(l), Math.abs(r)); if (top > pre) pre = top; if (top > lv) lv = top;
       // Limiteur doux
       l = Math.abs(l) < 0.6 ? l : Math.sign(l) * (0.6 + 0.38 * Math.tanh((Math.abs(l) - 0.6) / 0.38));
       r = Math.abs(r) < 0.6 ? r : Math.sign(r) * (0.6 + 0.38 * Math.tanh((Math.abs(r) - 0.6) / 0.38));
@@ -375,6 +387,7 @@ function makeEngine(sr, post) {
     if (tick > sr / 30) { // une seule nouvelle à la fois pour l'écran, l'onde usée environ deux fois par seconde
       tick = 0; posN = (posN + 1) % 14;
       const m = { k: 'pos', p: heads.map(h => h.pos.map((x, t) => tapes[t].len ? x / tapes[t].len : 0)), w: tapes.map(t => t.k > 0.0005 && t.len ? t.w / t.len : -1), n: tapes.map(t => t.pass) };
+      m.lv = lv; lv = 0;
       if (!posN) for (const t of tapes) if (t.pkNew) { t.pkNew = false; (m.pk = m.pk || [null, null])[t.id] = t.pk.slice(); }
       post(m);
     }
@@ -432,9 +445,9 @@ function blank(sec) { return { l: new Float32Array(sec * SR0), r: new Float32Arr
 function tone(b, at, f, amp, dec, parts, pan, att) {
   const i0 = Math.floor(at * SR0);
   parts.forEach(([m, a, d]) => {
-    const w = 2 * Math.PI * f * m / SR0, k = Math.exp(-1 / (dec * d * SR0)); let e = a * amp;
+    const w = 2 * Math.PI * f * m / SR0, k = Math.exp(-1 / (dec * d * SR0)), q = 2 * Math.cos(w); let e = a * amp, s0 = -Math.sin(w), s1 = 0; // sinus par récurrence : bien plus rapide que Math.sin
     for (let i = i0; i < b.l.length && e > 1e-5; i++) {
-      const n = i - i0, x = Math.sin(w * n) * e * Math.min(1, n / (att * SR0)); e *= k;
+      const n = i - i0, x = s1 * e * Math.min(1, n / (att * SR0)), s2 = q * s1 - s0; s0 = s1; s1 = s2; e *= k;
       b.l[i] += x * (1 - pan); b.r[i] += x * pan;
     }
   });
@@ -442,7 +455,7 @@ function tone(b, at, f, amp, dec, parts, pan, att) {
 function norm(b) { let m = 0; for (const c of [b.l, b.r]) for (const x of c) m = Math.max(m, Math.abs(x)); for (const c of [b.l, b.r]) for (let i = 0; i < c.length; i++) c[i] *= .7 / (m || 1); return b; }
 const LIB = {
   cloches: ['Cloches', () => { const b = blank(12), n = [293.7, 440, 370, 587.3, 493.9, 293.7, 659.3, 440, 370]; n.forEach((f, i) => tone(b, i * 1.27 + (i % 3) * .09, f, .5, 1.5, [[1, 1, 1], [2.76, .35, .5], [5.4, .16, .25], [.5, .3, 1.3]], .3 + .4 * (i % 2), .003)); return norm(b); }],
-  souffle: ['Souffle', () => { const b = blank(12); [[146.8, 0, .5], [220, .6, .4], [293.7, 1.4, .35], [370, 2.6, .22], [440, 4, .16]].forEach(([f, ph, a], k) => { for (const [c, dt] of [[b.l, 1.0016], [b.r, .9985]]) for (let i = 0; i < c.length; i++) { const t = i / SR0, e = .5 + .5 * Math.sin(t * (.55 + k * .13) + ph), w = 2 * Math.PI * f * dt * t; c[i] += a * e * (Math.sin(w) + .3 * Math.sin(2 * w + e) + .12 * Math.sin(3 * w)); } }); let z = 0; for (let i = 0; i < b.l.length; i++) { z += ((Math.random() * 2 - 1) - z) * .04; const e = .25 * (.5 + .5 * Math.sin(i / SR0 * .9)); b.l[i] += z * e; b.r[i] += z * e; } return norm(b); }],
+  souffle: ['Souffle', () => { const b = blank(12); [[146.8, 0, .5], [220, .6, .4], [293.7, 1.4, .35], [370, 2.6, .22], [440, 4, .16]].forEach(([f, ph, a], k) => { for (const [c, dt] of [[b.l, 1.0016], [b.r, .9985]]) { const w = 2 * Math.PI * f * dt / SR0, cw = Math.cos(w), sw = Math.sin(w); let x = 1, y = 0; for (let i = 0; i < c.length; i += 64) { const e = .5 + .5 * Math.sin((i + 32) / SR0 * (.55 + k * .13) + ph), ce = .3 * Math.cos(e), se = .3 * Math.sin(e), g = a * e; for (let j = i, z = Math.min(c.length, i + 64); j < z; j++) { c[j] += g * (y + 2 * y * x * ce + (1 - 2 * y * y) * se + .12 * (3 * y - 4 * y * y * y)); const X = x * cw - y * sw; y = y * cw + x * sw; x = X; } } } }); let z = 0, e = 0; for (let i = 0; i < b.l.length; i++) { z += ((Math.random() * 2 - 1) - z) * .04; if (!(i & 63)) e = .25 * (.5 + .5 * Math.sin(i / SR0 * .9)); b.l[i] += z * e; b.r[i] += z * e; } return norm(b); }],
   corde: ['Corde', () => { const b = blank(12); [146.8, 220, 293.7, 329.6, 440, 370, 293.7, 220].forEach((f, j) => { const n = Math.round(SR0 / f), d = new Float32Array(n).map(() => Math.random() * 2 - 1); let p = 0, i0 = Math.floor(j * 1.41 * SR0), pan = .35 + .3 * (j % 2); for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) d[i] = (d[i] + d[(i + 1) % n]) / 2; for (let i = i0; i < Math.min(b.l.length, i0 + 5 * SR0); i++) { const x = d[p]; d[p] = .4985 * (x + d[(p + 1) % n]); p = (p + 1) % n; b.l[i] += x * (1 - pan); b.r[i] += x * pan; } }); return norm(b); }],
   chapiteau: ['Orgue', () => { const b = blank(12); [[293.7, 0], [370, .55], [440, 1.1], [370, 1.65], [246.9, 2.2], [293.7, 2.75], [370, 3.3], [293.7, 3.85], [196, 4.4], [246.9, 4.95], [293.7, 5.5], [246.9, 6.05], [220, 6.6], [277.2, 7.15], [329.6, 7.7], [277.2, 8.25], [293.7, 8.8], [440, 9.9]].forEach(([f, t], i) => { const i0 = Math.floor(t * SR0), n = Math.floor(.8 * SR0); for (let k = 0; k < n && i0 + k < b.l.length; k++) { const e = Math.min(1, k / 900, (n - k) / 9000), w = 2 * Math.PI * f * k / SR0 + .18 * Math.sin(2 * Math.PI * 5.8 * k / SR0), x = e * (Math.sin(w) + .5 * Math.sin(2 * w) + .33 * Math.sin(3 * w) + .2 * Math.sin(4 * w)); b.l[i0 + k] += x * (i % 2 ? .4 : .6); b.r[i0 + k] += x * (i % 2 ? .6 : .4); } }); return norm(b); }]
 };
@@ -556,7 +569,7 @@ let idleT;
 const busyNow = () => playing || recording || capping || stream || asking;
 async function wake() { clearTimeout(idleT); await boot(); if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(ok => setTimeout(ok, 600))]); }
 function rest() { clearTimeout(idleT); idleT = setTimeout(() => { if (ctx && !busyNow()) ctx.suspend(); }, 18000); } // la réverbe a fini de s'éteindre, on libère le processeur
-let wpos = [-1, -1], repaint = 0;
+let wpos = [-1, -1], repaint = 0, loud = 0, glow = 0;
 const toursOf = t => (info[S.tapes[t].id] ? info[S.tapes[t].id].tours : 0) + turns[t] - off[t];
 const worn = () => [0, 1].filter(t => dirty[t]), aged = () => [0, 1].filter(t => dirty[t] || (info[S.tapes[t].id] && info[S.tapes[t].id].from));
 function tell() {
@@ -567,7 +580,7 @@ let pos = [0, 1, 2, 3].map(j => [j * .25, j * .25]);
 function heard(m) {
   if (m.k === 'pos') {
     pos = m.p.map((a, i) => a.map((u, t) => held(i, t) ? pos[i][t] : u)); // un cercle tenu suit le doigt, pas le moteur
-    wpos = m.w; if (m.n[0] !== turns[0] || m.n[1] !== turns[1]) { turns = m.n; tell(); }
+    wpos = m.w; loud = Math.min(1, m.lv * 1.4); if (m.n[0] !== turns[0] || m.n[1] !== turns[1]) { turns = m.n; tell(); }
     if (m.pk) { m.pk.forEach((a, t) => { if (a && a.length === peaks[t].length) peaks[t] = Array.from(a, v => Math.pow(Math.min(1.2, v / tops[t]), 1.6)); }); if (!repaint) repaint = requestAnimationFrame(() => { repaint = 0; paintTape(); }); }
   }
   else if (m.k === 'dump') { const ok = dumps[m.t]; dumps[m.t] = null; if (ok) ok(m); }
@@ -830,38 +843,51 @@ function refresh() {
 
 /* ---------- Dessin des bandes ---------- */
 const cv = $('cv'), g = cv.getContext('2d');
-const discs = [0, 1].map(() => { const c = document.createElement('canvas'); return { c, x: c.getContext('2d') }; }); // un dessin fixe par bande, refait seulement quand l'onde change
+const page = () => { const c = document.createElement('canvas'); return { c, x: c.getContext('2d') }; };
+const discs = [page(), page()], base = [page(), page()], halo = page(); // l'onde de chaque bande ; ses tubes, qui ne changent qu'avec la taille ; le halo qui suit le son
 let W = 0, dpr = 1, K = 1, rings = [[], []], pitch = 14; // rayons : rings[bande][tête], de l'extérieur vers le centre
 const drags = new Map(), held = (i, t) => { for (const k of drags.values()) if (k.i === i && k.t === t) return true; return false; }; // un doigt, un cercle
 const ang = u => u * 2 * Math.PI - Math.PI / 2, at = (r, u) => [W / 2 + Math.cos(ang(u)) * r, W / 2 + Math.sin(ang(u)) * r]; // u de 0 à 1, dans le sens horaire depuis le haut
 function size() {
   const b = cv.getBoundingClientRect(); if (!b.width) return;
   dpr = Math.min(3, window.devicePixelRatio || 1); W = b.width; K = W / 360; pitch = 14.4 * K;
-  for (const c of [cv, discs[0].c, discs[1].c]) c.width = c.height = Math.round(W * dpr);
-  rings = [[0, 1, 2, 3].map(i => 164 * K - i * pitch), [0, 1, 2, 3].map(i => 100.5 * K - i * pitch)]; paintTape();
+  for (const c of [cv, halo.c, ...discs.map(d => d.c), ...base.map(d => d.c)]) c.width = c.height = Math.round(W * dpr);
+  rings = [[0, 1, 2, 3].map(i => 164 * K - i * pitch), [0, 1, 2, 3].map(i => 100.5 * K - i * pitch)]; paintBase(); paintTape();
 }
-function paintTape() {
+function paintBase() {
+  const full = (x, r) => { x.beginPath(); x.arc(W / 2, W / 2, r, 0, 7); };
+  base.forEach(({ x }, t) => {
+    const R = rings[t], a = R[0] + pitch * .5, z = R[3] - pitch * .5;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
+    if (x.createConicGradient) { // le reflet en ailes de papillon d'un vrai vinyle
+      const c = x.createConicGradient(-.9, W / 2, W / 2); for (const [o, k] of [[0, .13], [.09, 0], [.41, 0], [.5, .13], [.59, 0], [.91, 0], [1, .13]]) c.addColorStop(o, 'rgb(255 255 255/' + k + ')');
+      x.strokeStyle = c; x.lineWidth = a - z; full(x, (a + z) / 2); x.stroke();
+    }
+    x.strokeStyle = TUBE[t]; x.lineWidth = 1; x.globalAlpha = .4; for (let i = 1; i < 4; i++) { full(x, R[i] + pitch / 2); x.stroke(); } x.globalAlpha = 1; // un filet entre les cercles
+    for (const r of [a, z]) { full(x, r); x.shadowColor = x.strokeStyle = TUBE[t]; x.lineWidth = 2.4; for (const h of [16, 6]) { x.shadowBlur = h * dpr; x.stroke(); } x.shadowBlur = 0; x.lineWidth = .9; x.strokeStyle = CORE[t]; x.stroke(); }
+    x.strokeStyle = '#fff'; x.lineWidth = 3 * K; x.beginPath(); x.moveTo(W / 2 - 3 * K, W / 2 - z); x.lineTo(W / 2 + 3 * K, W / 2 - a); x.stroke(); // la collure
+  });
+  const x = halo.x; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
+  [0, 1].forEach(t => { for (const r of [rings[t][0] + pitch * .5, rings[t][3] - pitch * .5]) { full(x, r); x.shadowColor = x.strokeStyle = TUBE[t]; x.lineWidth = 4; for (const h of [46, 22]) { x.shadowBlur = h * K * dpr; x.stroke(); } x.shadowBlur = 0; x.lineWidth = 1.6; x.strokeStyle = '#fff'; x.stroke(); } });
+}
+function paintTape() { // l'onde de la bande, gravée dans chacun de ses quatre cercles
   if (!W) return;
-  discs.forEach(({ c, x }, t) => {
-    const R = rings[t], a = R[0] + pitch * .5, z = R[3] - pitch * .5, full = r => { x.beginPath(); x.arc(W / 2, W / 2, r, 0, 7); };
-    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W); x.lineCap = 'butt';
-    // les sillons : un filet entre chaque cercle, l'onde de la bande gravée dans chacun
-    x.strokeStyle = TUBE[t]; x.lineWidth = 1; x.globalAlpha = .4; for (let i = 1; i < 4; i++) { full(R[i] + pitch / 2); x.stroke(); }
-    R.forEach((r, i) => {
-      const on = S.heads[i].on, n = peaks[t].length; x.globalAlpha = on ? 1 : .28; x.lineWidth = Math.max(1, r * 2 * Math.PI / n * .42); x.beginPath();
-      peaks[t].forEach((v, j) => { const b = ang((j + .5) / n), e = Math.max(.6, v * pitch * .34), q = Math.cos(b), w = Math.sin(b); x.moveTo(W / 2 + q * (r - e), W / 2 + w * (r - e)); x.lineTo(W / 2 + q * (r + e), W / 2 + w * (r + e)); });
+  discs.forEach(({ x }, t) => {
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(base[t].c, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.strokeStyle = TUBE[t];
+    const n = peaks[t].length, dir = peaks[t].map((v, j) => { const b = ang((j + .5) / n); return [Math.cos(b), Math.sin(b), Math.max(.6, v * pitch * .34)]; });
+    rings[t].forEach((r, i) => {
+      x.globalAlpha = S.heads[i].on ? 1 : .28; x.lineWidth = Math.max(1, r * 2 * Math.PI / n * .42); x.beginPath();
+      for (const [q, w, e] of dir) { x.moveTo(W / 2 + q * (r - e), W / 2 + w * (r - e)); x.lineTo(W / 2 + q * (r + e), W / 2 + w * (r + e)); }
       x.stroke();
     });
     x.globalAlpha = 1;
-    // les deux tubes néon qui bordent la bande
-    for (const r of [a, z]) { full(r); x.shadowColor = x.strokeStyle = TUBE[t]; x.lineWidth = 2.4; for (const h of [16, 6]) { x.shadowBlur = h * dpr; x.stroke(); } x.shadowBlur = 0; x.lineWidth = .9; x.strokeStyle = CORE[t]; x.stroke(); }
-    x.strokeStyle = '#fff'; x.lineWidth = 3 * K; x.beginPath(); x.moveTo(W / 2 - 3 * K, W / 2 - z); x.lineTo(W / 2 + 3 * K, W / 2 - a); x.stroke(); // la collure
   });
   draw();
 }
 function draw() {
   if (!W) return;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineCap = 'round';
+  glow += ((playing ? loud : 0) - glow) * .18; if (glow > .01) { g.globalAlpha = Math.min(.9, glow); g.drawImage(halo.c, 0, 0, W, W); }
   const arc = (r, u, v) => { g.beginPath(); g.arc(W / 2, W / 2, r, ang(u), ang(v)); };
   discs.forEach(({ c }, t) => {
     const gain = t ? Math.sin(S.mix * Math.PI / 2) : Math.cos(S.mix * Math.PI / 2), R = rings[t];
@@ -927,6 +953,7 @@ const ro = new ResizeObserver(size); ro.observe(cv);
   const lost = []; let readable = true;
   for (const t of [0, 1]) { const got = await need(S.tapes[t].id); if (!got) { lost.push('AB'[t]); if (got === false) { healthy = false; readable = false; } S.tapes[t] = copy(START.tapes[t]); } } // lecture ratée : on ne touche à rien sur le disque
   started = readable; cook(0); cook(1); refresh(); tidy();
+  const it = $('intro'); requestAnimationFrame(() => it.classList.add('go')); setTimeout(() => it.classList.add('out'), 1350); setTimeout(() => it.remove(), 1850);
   if (lost.length) say('Je n\'ai pas retrouvé le son de la bande ' + lost.join(' ni de la ') + (readable ? '.' : '. Ferme et relance l\'appli pour réessayer.'));
   else if (!window.CSS || !CSS.supports('aspect-ratio', '1')) say('Mets à jour « Android System WebView » : la tienne est trop ancienne pour Wakame.');
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintTape);
