@@ -11,3 +11,4 @@ local.properties
 *.keystore
 !signing/test.keystore
 __pycache__/
+/site/
